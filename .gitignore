@@ -1,0 +1,10 @@
+**/wwwroot/logs/
+bin/
+obj/
+**/Migrations/
+/.vs/
+*.user
+TestResults/
+docs/
+*.md
+src/AssetManagement.Web/appsettings.Development.json

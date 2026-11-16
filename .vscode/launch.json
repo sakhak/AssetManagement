@@ -1,0 +1,19 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Asset: Debug HTTPS",
+            "type": "dotnet",
+            "request": "launch",
+            "projectPath": "${workspaceFolder}/src/AssetManagement.Web/AssetManagement.Web.csproj",
+            "launchProfile": "https"
+        },
+        {
+            "name": "Asset: Debug HTTP",
+            "type": "dotnet",
+            "request": "launch",
+            "projectPath": "${workspaceFolder}/src/AssetManagement.Web/AssetManagement.Web.csproj",
+            "launchProfile": "http"
+        }
+    ]
+}

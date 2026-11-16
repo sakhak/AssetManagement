@@ -1,0 +1,150 @@
+@page
+@model AssetManagement.Web.Pages.Dashboard.IndexModel
+@using AssetManagement.Web.Models
+@{
+    Layout = "Shared/_Layout";
+    ViewData["Title"] = "Dashboard";
+    var d = Model.Data;
+    var heading = new HeadingModel { Crumb = "Main", Title = "Dashboard", Subtitle = $"Asset overview as of {d.AsOf:dd MMM yyyy}. Depreciation figures cover assets still in service." };
+    heading.Actions.Add(new HeadingAction("Reports", "/Reports/Index"));
+    var maxStatus = Math.Max(d.ByStatus.Count == 0 ? 1 : d.ByStatus.Max(s => s.Count), 1);
+    var maxDept = Math.Max(d.ByDepartment.Count == 0 ? 1 : d.ByDepartment.Max(s => s.Count), 1);
+    var maxCat = Math.Max(d.ByCategory.Count == 0 ? 1 : d.ByCategory.Max(s => s.Count), 1);
+    string AlertColor(string level) => level switch { "danger" => "#DC2626", "warning" => "#D97706", _ => "#2563EB" };
+    string AlertBg(string level) => level switch { "danger" => "#FEF2F2", "warning" => "#FFFBEB", _ => "#EFF6FF" };
+}
+
+<partial name="_Heading" model="heading" />
+
+<div class="stat-cards-grid">
+    <div class="stat-card">
+        <div class="stat-value">@d.TotalAssets.ToString("N0")</div>
+        <div class="stat-label">Total assets (@d.InServiceAssets.ToString("N0") in service)</div>
+    </div>
+    <div class="stat-card">
+        @foreach (var t in d.Totals)
+        {
+            <div class="stat-value" style="font-size:20px; letter-spacing:-.5px; margin-bottom:4px;">@t.Currency @t.Cost.ToString("N0")</div>
+        }
+        @if (d.Totals.Count == 0) { <div class="stat-value">0</div> }
+        <div class="stat-label">Purchase cost</div>
+    </div>
+    <div class="stat-card">
+        @foreach (var t in d.Totals)
+        {
+            <div class="stat-value red" style="font-size:20px; letter-spacing:-.5px; margin-bottom:4px;">@t.Currency @t.Accumulated.ToString("N0") <span style="font-size:12px; font-weight:600; color:#94A3B8;">@t.DepreciatedPercent%</span></div>
+        }
+        @if (d.Totals.Count == 0) { <div class="stat-value">0</div> }
+        <div class="stat-label">Depreciated value</div>
+    </div>
+    <div class="stat-card">
+        @foreach (var t in d.Totals)
+        {
+            <div class="stat-value" style="font-size:20px; letter-spacing:-.5px; margin-bottom:4px;">@t.Currency @t.BookValue.ToString("N0")</div>
+        }
+        @if (d.Totals.Count == 0) { <div class="stat-value">0</div> }
+        <div class="stat-label">Book value</div>
+    </div>
+</div>
+
+<div style="display:grid; grid-template-columns:2fr 1fr; gap:16px; margin-bottom:24px;">
+    <div class="table-card">
+        <div class="table-toolbar">
+            <div>
+                <p class="table-toolbar-title">Needs attention</p>
+                <p class="table-toolbar-sub">Open items across movements, disposals, life cycle and maintenance</p>
+            </div>
+        </div>
+        <div style="padding:8px 22px 16px;">
+            @if (d.Alerts.Count == 0)
+            {
+                <div class="empty-state"><p>Nothing needs attention right now.</p></div>
+            }
+            @foreach (var a in d.Alerts)
+            {
+                <a href="@a.Link" style="display:flex; align-items:center; gap:14px; padding:12px 0; border-bottom:1px solid #F1F5F9; text-decoration:none;">
+                    <span style="min-width:44px; text-align:center; font-weight:800; font-size:16px; padding:6px 0; border-radius:8px; color:@AlertColor(a.Level); background:@AlertBg(a.Level);">@a.Count</span>
+                    <span>
+                        <span class="cell-name" style="display:block;">@a.Title</span>
+                        <span class="cell-text">@a.Detail</span>
+                    </span>
+                </a>
+            }
+        </div>
+    </div>
+
+    <div class="table-card">
+        <div class="table-toolbar"><div><p class="table-toolbar-title">Assets by status</p></div></div>
+        <div style="padding:12px 22px 18px;">
+            @foreach (var s in d.ByStatus)
+            {
+                <div style="margin-bottom:10px;">
+                    <div style="display:flex; justify-content:space-between; font-size:12.5px; color:#475569;"><span>@s.Label</span><b>@s.Count</b></div>
+                    <div style="height:6px; background:#F1F5F9; border-radius:99px;"><div style="height:6px; width:@((s.Count * 100 / maxStatus))%; background:#2563EB; border-radius:99px;"></div></div>
+                </div>
+            }
+            @if (d.ByStatus.Count == 0) { <div class="empty-state"><p>No assets yet.</p></div> }
+        </div>
+    </div>
+</div>
+
+<div style="display:grid; grid-template-columns:2fr 1fr; gap:16px;">
+    <div class="table-card">
+        <div class="table-toolbar">
+            <div><p class="table-toolbar-title">Recent movements</p></div>
+            <a asp-page="/AssetMovements/Index" class="toolbar-btn">View all</a>
+        </div>
+        <div style="overflow-x:auto;">
+            <table class="modern-table">
+                <thead><tr><th>Asset</th><th>Type</th><th>From</th><th>To</th><th>Status</th><th>Requested</th></tr></thead>
+                <tbody>
+                    @if (d.RecentMovements.Count == 0)
+                    {
+                        <tr><td colspan="6"><div class="empty-state"><p>No movements yet.</p></div></td></tr>
+                    }
+                    @foreach (var m in d.RecentMovements)
+                    {
+                        <tr>
+                            <td><div class="cell-name">@m.AssetName</div><span class="cell-mono">@m.AssetNumber</span></td>
+                            <td><span class="cell-text">@m.MovementType</span></td>
+                            <td><span class="cell-text">@m.From</span></td>
+                            <td><span class="cell-text">@m.To</span></td>
+                            <td><span class="cell-text">@m.Status</span></td>
+                            <td><span class="cell-text">@m.RequestDate?.ToString("dd MMM yyyy")</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:16px;">
+    <div class="table-card">
+        <div class="table-toolbar"><div><p class="table-toolbar-title">Assets by category</p></div></div>
+        <div style="padding:12px 22px 18px;">
+            @foreach (var s in d.ByCategory)
+            {
+                <div style="margin-bottom:10px;">
+                    <div style="display:flex; justify-content:space-between; font-size:12.5px; color:#475569;"><span>@s.Label</span><b>@s.Count</b></div>
+                    <div style="height:6px; background:#F1F5F9; border-radius:99px;"><div style="height:6px; width:@((s.Count * 100 / maxCat))%; background:#7C3AED; border-radius:99px;"></div></div>
+                </div>
+            }
+            @if (d.ByCategory.Count == 0) { <div class="empty-state"><p>No assets yet.</p></div> }
+        </div>
+    </div>
+
+    <div class="table-card">
+        <div class="table-toolbar"><div><p class="table-toolbar-title">Top departments</p></div></div>
+        <div style="padding:12px 22px 18px;">
+            @foreach (var s in d.ByDepartment)
+            {
+                <div style="margin-bottom:10px;">
+                    <div style="display:flex; justify-content:space-between; font-size:12.5px; color:#475569;"><span>@s.Label</span><b>@s.Count</b></div>
+                    <div style="height:6px; background:#F1F5F9; border-radius:99px;"><div style="height:6px; width:@((s.Count * 100 / maxDept))%; background:#16A34A; border-radius:99px;"></div></div>
+                </div>
+            }
+            @if (d.ByDepartment.Count == 0) { <div class="empty-state"><p>No assets yet.</p></div> }
+        </div>
+    </div>
+    </div>
+</div>
