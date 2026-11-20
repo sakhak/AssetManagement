@@ -5,7 +5,7 @@ namespace AssetManagement.Infrastructure.Options;
 
 public sealed class HrisOptions
 {
-    public const string SectionName = "AppSettings";
+    public const string SectionName = "Hris";
 
     [ConfigurationKeyName("client_id")] [Required] public string ClientId { get; set; } = string.Empty;
     [ConfigurationKeyName("client_secret")] [Required] public string ClientSecret { get; set; } = string.Empty;

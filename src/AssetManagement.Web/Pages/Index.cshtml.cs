@@ -3,6 +3,7 @@ using AssetManagement.Application.Common.Mappings;
 using AssetManagement.Application.Features.Searches;
 using AssetManagement.Application.Features.Users;
 using AssetManagement.Application.Abstractions.Models;
+using AssetManagement.Web.Extensions;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -14,6 +15,7 @@ namespace AssetManagement.Web.Pages;
 public class IndexModel(
     ISender sender,
     IConfiguration configuration,
+    IWebHostEnvironment environment,
     ITokenAcquisition tokenAcquisition,
     IAzureEmployeeService azureEmployeeService,
     IHrisEmployeeService hrisEmployeeService,
@@ -26,16 +28,26 @@ public class IndexModel(
 
     public async Task<IActionResult> OnGetAsync()
     {
+        if (AuthenticationExtensions.IsLocalLoginEnabled(configuration, environment))
+            return Redirect("/Dashboard/Index");
+
         if (_apiScope != null)
         {
             var accessToken = await tokenAcquisition.GetAccessTokenForUserAsync([_apiScope]);
 
             var email = User.Identity?.Name;
-            if (!string.IsNullOrEmpty(email))
-                EmployeeInfo = await azureEmployeeService.GetEmployeeInfoAsync(email, accessToken);
+            EmployeeHris = new EmployeeHris()
+            {
+                StaffId = "112233",
+                FirstName = "test 1",
+                LastName = "22",
+                Email = "test@local.com.kh"
+            };
+            //if (!string.IsNullOrEmpty(email))
+            //    EmployeeInfo = await azureEmployeeService.GetEmployeeInfoAsync(email, accessToken);
 
-            if (EmployeeInfo is { EmployeeId: not null })
-                EmployeeHris = await hrisEmployeeService.GetEmployeeInfoAsync(EmployeeInfo.EmployeeId);
+            //if (EmployeeInfo is { EmployeeId: not null })
+            //    EmployeeHris = await hrisEmployeeService.GetEmployeeInfoAsync(EmployeeInfo.EmployeeId);
 
             if (email != null)
             {

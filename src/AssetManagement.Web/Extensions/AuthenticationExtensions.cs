@@ -1,10 +1,13 @@
 using System.Text;
 using System.Text.Json;
 using AssetManagement.Application.Common.Models;
+using AssetManagement.Domain.Entities;
 using AssetManagement.Domain.Enums;
 using AssetManagement.Infrastructure.Options;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.Identity.Web;
@@ -14,15 +17,36 @@ namespace AssetManagement.Web.Extensions;
 public static class AuthenticationExtensions
 {
     public const string JwtScheme = "JwtAuth";
+    public const string LocalCookieScheme = "LocalCookie";
     private const string FailureMessageKey = "JwtFailureMessage";
 
-    public static IServiceCollection AddAuthenticationAndAuthorization(this IServiceCollection services, IConfiguration configuration)
+    public static bool IsLocalLoginEnabled(IConfiguration configuration, IHostEnvironment environment) =>
+        environment.IsDevelopment() && configuration.GetValue<bool>("Authentication:LocalLogin:Enabled");
+
+    public static IServiceCollection AddAuthenticationAndAuthorization(
+        this IServiceCollection services,
+        IConfiguration configuration,
+        bool useLocalLogin)
     {
-        services.AddAuthentication(OpenIdConnectDefaults.AuthenticationScheme)
-            .AddMicrosoftIdentityWebApp(configuration.GetSection("AzureADB2C"))
-            .EnableTokenAcquisitionToCallDownstreamApi(["user.read"])
-            .AddMicrosoftGraph(configuration.GetSection("DownstreamApis"))
-            .AddDistributedTokenCaches();
+        services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
+
+        if (useLocalLogin)
+        {
+            services.AddAuthentication(LocalCookieScheme)
+                .AddCookie(LocalCookieScheme, options =>
+                {
+                    options.Cookie.Name = ".AssetManagement.Local";
+                    options.LoginPath = "/Login";
+                });
+        }
+        else
+        {
+            services.AddAuthentication(OpenIdConnectDefaults.AuthenticationScheme)
+                .AddMicrosoftIdentityWebApp(configuration.GetSection("AzureADB2C"))
+                .EnableTokenAcquisitionToCallDownstreamApi(["user.read"])
+                .AddMicrosoftGraph(configuration.GetSection("DownstreamApis"))
+                .AddDistributedTokenCaches();
+        }
 
         var jsonOptions = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
 

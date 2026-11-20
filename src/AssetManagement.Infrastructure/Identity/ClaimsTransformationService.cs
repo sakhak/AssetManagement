@@ -23,6 +23,17 @@ public class ClaimsTransformationService(AppDbContext dbContext, ILogger<ClaimsT
             return principal;
         }
         var user = await dbContext.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Mail == email);
+        if (user is null && principal.HasClaim("LocalLogin", "true"))
+        {
+            var username = principal.FindFirst("LocalUsername")?.Value;
+            if (!string.IsNullOrWhiteSpace(username))
+            {
+                user = await dbContext.Users.AsNoTracking()
+                    .FirstOrDefaultAsync(u => u.Username != null &&
+                                              u.Username.Trim().ToUpper() == username.Trim().ToUpper());
+            }
+        }
+
         if (user == null)
         {
             return principal;

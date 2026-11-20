@@ -11,7 +11,9 @@ builder.Services
     .AddApplication()
     .AddInfrastructure(builder.Configuration)
     .AddWebServices(builder.Configuration)
-    .AddAuthenticationAndAuthorization(builder.Configuration);
+    .AddAuthenticationAndAuthorization(
+        builder.Configuration,
+        AuthenticationExtensions.IsLocalLoginEnabled(builder.Configuration, builder.Environment));
 
 var app = builder.Build();
 

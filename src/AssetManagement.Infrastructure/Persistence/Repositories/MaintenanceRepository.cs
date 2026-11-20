@@ -7,8 +7,6 @@ namespace AssetManagement.Infrastructure.Persistence.Repositories;
 
 internal sealed class MaintenanceRepository(AppDbContext db) : IMaintenanceRepository
 {
-    private static readonly string[] OutOfService = [AssetStatus.Disposed, AssetStatus.Retired, AssetStatus.Lost];
-
     public async Task<MaintenanceSchedule?> FindScheduleAsync(int id, CancellationToken ct) =>
         await db.MaintenanceSchedules.FindAsync([id], ct);
 
@@ -32,7 +30,9 @@ internal sealed class MaintenanceRepository(AppDbContext db) : IMaintenanceRepos
             .Where(s => s.Status == StatusCode.Active
                         && s.Asset != null
                         && s.Asset.Deleted == 0
-                        && !OutOfService.Contains(s.Asset.Status));
+                        && s.Asset.Status != AssetStatus.Disposed
+                        && s.Asset.Status != AssetStatus.Retired
+                        && s.Asset.Status != AssetStatus.Lost);
 
         if (!string.IsNullOrWhiteSpace(department)) query = query.Where(s => s.Asset!.Department == department);
         if (!string.IsNullOrWhiteSpace(location)) query = query.Where(s => s.Asset!.Location == location);

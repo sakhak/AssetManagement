@@ -17,6 +17,7 @@ public static class ClsConn
             if (!builder.TryGetValue("Password", out var encrypted) || encrypted is null) return string.Empty;
 
             builder["Password"] = ClsSecure.Decrypt(encrypted.ToString()!);
+
             return builder.ConnectionString;
         }
         catch (Exception)

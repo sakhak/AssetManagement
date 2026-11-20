@@ -17,6 +17,11 @@
         _                  => "inactive"
     };
 }
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/asset-movements/index.css"
+          asp-append-version="true" />
+}
 
 <!-- Page heading -->
 <div class="page-heading">
@@ -154,10 +159,24 @@
                     <option value="Status"              selected="@(Model.SearchBy == "Status")">Status</option>
                 </select>
 
-                <input id="searchTermInput" type="text" class="toolbar-search"
-                       placeholder="Enter keyword"
-                       value="@Model.SearchTerm"
-                       onkeydown="handleSearchSubmit(event)" />
+                <div class="toolbar-search">
+                    <svg width="14" height="14"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         aria-hidden="true">
+                        <circle cx="11" cy="11" r="8" />
+                        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg>
+
+                    <input id="searchTermInput"
+                           type="text"
+                           class="search-input-control"
+                           placeholder="Enter keyword"
+                           value="@Model.SearchTerm"
+                           onkeydown="handleSearchSubmit(event)" />
+                </div>
 
                 <select id="statusDropdown" class="toolbar-select" style="display:none;">
                     <option value="">-- Select Status --</option>
@@ -184,8 +203,8 @@
     </div>
 
     <!-- Table -->
-    <div style="height:60vh;overflow:auto;">
-        <table class="modern-table">
+    <div class="movement-table-wrapper">
+        <table class="modern-table movement-table">
             <thead>
                 <tr>
                     <th style="width:36px;">
@@ -200,7 +219,7 @@
                     <th>Destination Location</th>
                     <th>New Custodian</th>
                     <th>Status</th>
-                    <th>Comments</th>
+                    <th style="width: 130px;">Comments</th>
                     @if (Model.IsHavePermAccess)
                     {
                         <th>Actions</th>
@@ -221,7 +240,7 @@
                                        data-slug="@(item.Asset?.Slug ?? "")"/>
                             </td>
                             
-                            <td class="cell-text" style="display:none;">@item.Asset?.Slug</td>
+                            @* <td class="cell-text" style="display:none;">@item.Asset?.Slug</td> *@
                             <td class="cell-text">@item.Id</td>
                             <td class="cell-mono">@item.AssetId</td>
                             <td class="cell-name">@(item.Asset != null ? item.Asset.AssetName : "")</td>
@@ -235,7 +254,15 @@
                                     <span class="dot"></span>@item.Status
                                 </span>
                             </td>
-                            <td class="cell-text">@item.Comments</td>
+                            <td>
+                                <span class="cell-text comment-truncate"
+                                      title="@item.Comments">
+                                    @(string.IsNullOrWhiteSpace(item.Comments) ? "—" : item.Comments)
+                                </span>
+                            </td>
+                             @* <td class="cell-text">
+                                 <span class="comment-truncate" title="@item.Comments">@item.Comments</span>
+                             </td> *@
                             @if (Model.IsHavePermAccess)
                             {
                                 <td>
