@@ -1,0 +1,135 @@
+/* Prototype-inspired sidebar styling. Navigation markup and routes remain unchanged. */
+.app-sidebar {
+    width: 256px;
+    background: #111c2d;
+    color: #cbd5e1;
+    border-right: 1px solid #243247;
+    box-shadow: 8px 0 24px rgba(15, 23, 42, .08);
+}
+
+.sidebar-brand {
+    height: 72px;
+    padding: 0 16px;
+    gap: 12px;
+    background: #0d1624;
+    border-bottom-color: #243247;
+}
+
+.sidebar-brand-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 6px;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+}
+
+.sidebar-brand-icon span {
+    font-size: 9px;
+    letter-spacing: -.4px;
+}
+
+.sidebar-brand-icon img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 5px;
+}
+
+.sidebar-brand-text .name {
+    color: #fff;
+    font-size: 16px;
+    letter-spacing: -.4px;
+}
+
+.sidebar-brand-text .sub {
+    color: #94a3b8;
+    font-size: 10px;
+}
+
+.sidebar-nav {
+    padding: 12px 8px 16px;
+    gap: 2px;
+}
+
+.nav-section-label {
+    padding: 14px 10px 6px;
+    color: #64748b;
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+.nav-item-link {
+    min-height: 38px;
+    padding: 9px 10px;
+    border-radius: 8px;
+    color: #cbd5e1;
+    font-size: 13px;
+}
+
+.nav-item-link:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, .08);
+    transform: none;
+}
+
+.nav-item-link.active,
+.nav-group-toggle.open {
+    color: #fff;
+    background: rgba(255, 255, 255, .1);
+}
+
+.nav-item-link.active::before {
+    background: #0b5ed7;
+}
+
+.nav-group-toggle .chevron {
+    color: #94a3b8;
+}
+
+.nav-group-items {
+    border-left-color: #334155;
+}
+
+.nav-group-items .nav-item-link {
+    min-height: 34px;
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.nav-group-items .nav-item-link:hover,
+.nav-group-items .nav-item-link.active {
+    color: #fff;
+    background: rgba(255, 255, 255, .06);
+}
+
+.sidebar-user {
+    background: #0a111c;
+    border-top-color: #243247;
+}
+
+.sidebar-user:hover {
+    background: #0a111c;
+}
+
+.sidebar-user-name {
+    color: #f8fafc;
+}
+
+.sidebar-user-role {
+    color: #94a3b8;
+}
+
+@media (min-width: 769px) {
+    .app-shell.sidebar-collapsed .app-sidebar {
+        width: 64px;
+    }
+}
+
+@media (max-width: 768px) {
+    .app-sidebar {
+        width: 256px;
+        box-shadow: 12px 0 28px rgba(15, 23, 42, .2);
+    }
+}

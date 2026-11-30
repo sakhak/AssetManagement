@@ -3,250 +3,387 @@
 
 @{
     ViewData["Title"] = "Asset Movement Details";
+
+    string GetMovementBadgeClass(string? status) => status switch
+    {
+        "Completed" => "bg-success text-white",
+        "Dispatched" => "bg-primary text-white",
+        "Pending Approval" => "bg-warning text-dark",
+        _ => "bg-secondary text-white"
+    };
+
+    string GetAssetBadgeClass(string? status) => status switch
+    {
+        "In Use" => "bg-success text-white",
+        "Available" => "bg-primary text-white",
+        "Maintenance" => "bg-warning text-dark",
+        "In Transit" => "bg-info text-dark",
+        "Disposed" => "bg-danger text-white",
+        _ => "bg-secondary text-white"
+    };
+
+    var status = Model.AssetMovement?.Status ?? "Pending";
+    var progressPercent = status switch
+    {
+        "Pending Approval" => 35,
+        "Dispatched" => 75,
+        "Completed" => 100,
+        _ => 25
+    };
+    var progressBarClass = status switch
+    {
+        "Completed" => "bg-success",
+        "Dispatched" => "bg-primary",
+        "Pending Approval" => "bg-warning",
+        _ => "bg-secondary"
+    };
+    var progressLabelClass = status switch
+    {
+        "Completed" => "text-success",
+        "Dispatched" => "text-primary",
+        "Pending Approval" => "text-warning",
+        _ => "text-muted"
+    };
 }
 
-<div class="page-heading">
-    <div class="page-heading-row">
-        <div class="breadcrumb-row">
-            <div class="card">
-                <div class="stat-card ">
-                    <h4>Movement Information</h4>
-                </div>
-                <div class="form-card-body">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h5>@Model.AssetMovement?.MovementType</h5>
-                        <span class="badge @(Model.AssetMovement?.Status == "Completed" ? "text-bg-success" :
-                                                          Model.AssetMovement?.Status == "Dispatched" ? "text-bg-primary" :
-                                                          Model.AssetMovement?.Status == "Pending Approval" ? "text-bg-warning" : "text-bg-secondary")">
-                            @Model.AssetMovement?.Status
-                        </span>
-                    </div>
-
-                    <div class="app-body">
-                        <div class="col-md-4 fw-bold">Tracking Code:</div>
-                        <div class="col-md-8">@Model.AssetMovement?.TrackingCode</div>
-                    </div>
-
-                    <div class="row mb-2">
-                        <div class="col-md-4 fw-bold">From:</div>
-                        <div class="col-md-8">@Model.AssetMovement?.SourceLocation</div>
-                    </div>
-
-                    <div class="row mb-2">
-                        <div class="col-md-4 fw-bold">To:</div>
-                        <div class="col-md-8">@Model.AssetMovement?.DestinationLocation</div>
-                    </div>
-
-                    <div class="row mb-2">
-                        <div class="col-md-4 fw-bold">Current Custodian:</div>
-                        <div class="col-md-8">@Model.AssetMovement?.CurrentCustodian</div>
-                    </div>
-
-                    @if (!string.IsNullOrEmpty(Model.AssetMovement?.NewCustodian))
-                    {
-                        <div class="row mb-2">
-                            <div class="col-md-4 fw-bold">New Custodian:</div>
-                            <div class="col-md-8">@Model.AssetMovement?.NewCustodian</div>
-                        </div>
-                    }
-
-                    <div class="row mb-2">
-                        <div class="col-md-4 fw-bold">Request Date:</div>
-                        <div class="col-md-8">@Model.AssetMovement?.RequestDate?.ToString("yyyy-MM-dd")</div>
-                    </div>
-
-                    @if ((bool)Model.AssetMovement?.DispatchDate.HasValue)
-                    {
-                        <div class="row mb-2">
-                            <div class="col-md-4 fw-bold">Dispatch Date:</div>
-                            <div class="col-md-8">@Model.AssetMovement.DispatchDate?.ToString("yyyy-MM-dd")</div>
-                        </div>
-                    }
-
-                    @if (Model.AssetMovement.AcceptanceDate.HasValue)
-                    {
-                        <div class="row mb-2">
-                            <div class="col-md-4 fw-bold">Acceptance Date:</div>
-                            <div class="col-md-8">@Model.AssetMovement.AcceptanceDate.Value.ToString("yyyy-MM-dd")</div>
-                        </div>
-                    }
-
-                    @if (Model.AssetMovement.ExpectedReturnDate.HasValue)
-                    {
-                        <div class="row mb-2">
-                            <div class="col-md-4 fw-bold">Expected Return:</div>
-                            <div class="col-md-8">@Model.AssetMovement.ExpectedReturnDate.Value.ToString("yyyy-MM-dd")</div>
-                        </div>
-                    }
-
-                    @if (Model.AssetMovement.ApprovalRequired)
-                    {
-                        <div class="row mb-2">
-                            <div class="col-md-4 fw-bold">Approval Required:</div>
-                            <div class="col-md-8">Yes</div>
-                        </div>
-
-                        @if (!string.IsNullOrEmpty(Model.AssetMovement.ApprovedBy))
-                        {
-                            <div class="row mb-2">
-                                <div class="col-md-4 fw-bold">Approved By:</div>
-                                <div class="col-md-8">@Model.AssetMovement.ApprovedBy</div>
-                            </div>
-
-                            <div class="row mb-2">
-                                <div class="col-md-4 fw-bold">Approval Date:</div>
-                                <div class="col-md-8">@Model.AssetMovement.ApprovalDate?.ToString("yyyy-MM-dd")</div>
-                            </div>
-                        }
-                    }
-
-                    @if (!string.IsNullOrEmpty(Model.AssetMovement.Comments))
-                    {
-                        <div class="row mb-2">
-                            <div class="col-md-4 fw-bold">Comments:</div>
-                            <div class="col-md-8">@Model.AssetMovement.Comments.Replace(Environment.NewLine, "<br />"))</div>
-                        </div>
-                    }
-                </div>
+<div class="container-xxl py-4">
+    <!-- Breadcrumb & Page Header -->
+    <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+        <div>
+            <nav aria-label="breadcrumb" class="mb-1">
+                <ol class="breadcrumb mb-0 small">
+                    <li class="breadcrumb-item"><a asp-page="/Index" class="text-decoration-none">Dashboard</a></li>
+                    <li class="breadcrumb-item"><a asp-page="./Index" class="text-decoration-none">Asset Movements</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">@Model.AssetMovement?.TrackingCode</li>
+                </ol>
+            </nav>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <h1 class="h3 fw-bold mb-0">Asset Movement Details</h1>
+                @if (!string.IsNullOrEmpty(Model.AssetMovement?.TrackingCode))
+                {
+                    <span class="badge bg-light text-dark border font-monospace">
+                        #@Model.AssetMovement.TrackingCode
+                    </span>
+                }
             </div>
         </div>
 
-        <div class="col-md-6">
-            <div class="card">
-                <div class="card-header">
-                    <h4>Asset Information</h4>
+        <!-- Top Action Toolbar -->
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            @if (Model.AssetMovement?.Status == "Pending" || Model.AssetMovement?.Status == "Pending Approval")
+            {
+                <a asp-page="./Edit" asp-route-id="@Model.AssetMovement.Id" class="btn btn-outline-secondary">
+                    <i class="bi bi-pencil me-1"></i>Edit
+                </a>
+            }
+            @if (Model.CanDispatch)
+            {
+                <a asp-page="./Dispatch" asp-route-id="@Model.AssetMovement?.Id" class="btn btn-primary">
+                    <i class="bi bi-send me-1"></i>Dispatch Asset
+                </a>
+            }
+        </div>
+    </div>
+
+    <!-- Movement Lifecycle Progress Card -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body py-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="small fw-semibold text-uppercase text-secondary">Movement Lifecycle Progress</span>
+                <span class="small fw-semibold @progressLabelClass">@progressPercent% (@status)</span>
+            </div>
+            <div class="progress mb-3" style="height: 8px;">
+                <div class="progress-bar @progressBarClass" role="progressbar" style="width: @progressPercent%" aria-valuenow="@progressPercent" aria-valuemin="0" aria-valuemax="100"></div>
+            </div>
+            <div class="row row-cols-2 row-cols-md-4 g-2 text-center small">
+                <div class="col">
+                    <div class="p-2 rounded bg-light border fw-semibold">
+                        <span class="badge rounded-pill @(status == "Completed" ? "bg-success text-white" : "bg-primary text-white") mb-1">
+                            <i class="bi bi-file-earmark-plus"></i>
+                        </span>
+                        <div class="text-truncate">1. Requested</div>
+                    </div>
                 </div>
-                <div class="card-body">
-                    <div class="row mb-2">
-                        <div class="col-md-4 fw-bold">Asset Name:</div>
-                        <div class="col-md-8">@Model.Asset?.AssetName</div>
+                <div class="col">
+                    <div class="p-2 rounded @(progressPercent >= 35 ? "bg-light border fw-semibold" : "text-muted")">
+                        <span class="badge rounded-pill @(progressPercent >= 35 ? (status == "Completed" ? "bg-success text-white" : status == "Pending Approval" ? "bg-warning text-dark" : "bg-primary text-white") : "bg-light text-muted border") mb-1">
+                            <i class="bi bi-shield-check"></i>
+                        </span>
+                        <div class="text-truncate">2. Approved</div>
                     </div>
-
-                    <div class="row mb-2">
-                        <div class="col-md-4 fw-bold">Asset Tag:</div>
-                        <div class="col-md-8">@Model.Asset?.AssetName</div>
+                </div>
+                <div class="col">
+                    <div class="p-2 rounded @(progressPercent >= 75 ? "bg-light border fw-semibold" : "text-muted")">
+                        <span class="badge rounded-pill @(progressPercent >= 75 ? (status == "Completed" ? "bg-success text-white" : "bg-primary text-white") : "bg-light text-muted border") mb-1">
+                            <i class="bi bi-truck"></i>
+                        </span>
+                        <div class="text-truncate">3. Dispatched</div>
                     </div>
-
-                    <div class="row mb-2">
-                        <div class="col-md-4 fw-bold">Category:</div>
-                        <div class="col-md-8">@Model.Asset?.AssetNumber</div>
-                    </div>
-
-                    <div class="row mb-2">
-                        <div class="col-md-4 fw-bold">Status:</div>
-                        <div class="col-md-8">
-                            <span class="badge @(Model.Asset?.Status == "Disposed" ? "text-bg-red" :
-                                                 Model.Asset?.Status == "In Transit" ? "text-bg-orange" :
-                                                 Model.Asset?.Status == "In Use" ? "text-bg-success" :
-                                                 Model.Asset?.Status == "Available" ? "text-bg-primary" :
-                                                 Model.Asset?.Status == "Maintenance" ? "text-bg-warning" :
-                                                 Model.Asset?.Status == "Disposed" ? "text-bg-danger" : "text-bg-secondary")">
-                                @Model.Asset?.Status
-                            </span>
-                        </div>
-                    </div>
-
-                    <div class="row mb-2">
-                        <div class="col-md-4 fw-bold">Location:</div>
-                        <div class="col-md-8">@Model.Asset?.Location</div>
-                    </div>
-
-                    <div class="row mb-2">
-                        <div class="col-md-12">
-                            <a asp-page="/Assets/Details" asp-route-slug="@Model.Asset?.Slug" class="btn btn-sm btn-outline-primary">
-                                View Complete Asset Details
-                            </a>
-                        </div>
+                </div>
+                <div class="col">
+                    <div class="p-2 rounded @(progressPercent == 100 ? "bg-light border fw-semibold" : "text-muted")">
+                        <span class="badge rounded-pill @(progressPercent == 100 ? "bg-success text-white" : "bg-light text-muted border") mb-1">
+                            <i class="bi bi-check-circle-fill"></i>
+                        </span>
+                        <div class="text-truncate">4. Completed</div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    @if (Model.AssetMovement.MovementType == "Repair" && Model.RepairRecord != null)
+    <!-- Primary 2-Column Layout: Movement Info (Left) & Asset Info (Right) -->
+    <div class="row g-4 mb-4">
+        <!-- Left Column: Movement Information -->
+        <div class="col-12 col-lg-7">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-white py-3 d-flex align-items-center justify-content-between">
+                    <h2 class="h6 fw-bold mb-0">
+                        <i class="bi bi-signpost-split text-primary me-2"></i>Movement Information
+                    </h2>
+                    <span class="badge rounded-pill px-3 py-2 @GetMovementBadgeClass(Model.AssetMovement?.Status)">
+                        @Model.AssetMovement?.Status
+                    </span>
+                </div>
+
+                <div class="card-body">
+                    <!-- Type & Tracking Header -->
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                        <div>
+                            <small class="text-muted d-block">Movement Type</small>
+                            <span class="h5 fw-bold mb-0">@Model.AssetMovement?.MovementType</span>
+                        </div>
+                        <div class="text-md-end">
+                            <small class="text-muted d-block">Tracking Code</small>
+                            <div class="d-inline-flex align-items-center gap-2">
+                                <span class="font-monospace fw-semibold" id="trackingCodeText">@Model.AssetMovement?.TrackingCode</span>
+                                <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" title="Copy Tracking Code" onclick="navigator.clipboard.writeText(document.getElementById('trackingCodeText').innerText)">
+                                    <i class="bi bi-clipboard"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Origin -> Destination Highlight Box -->
+                    <div class="bg-light rounded p-3 border mb-4">
+                        <div class="row align-items-center g-2">
+                            <div class="col-12 col-sm-5">
+                                <small class="text-uppercase text-muted fw-semibold d-block">
+                                    <i class="bi bi-geo-alt me-1"></i>From (Source)
+                                </small>
+                                <span class="fw-semibold">@Model.AssetMovement?.SourceLocation</span>
+                            </div>
+                            <div class="col-12 col-sm-2 text-center text-primary">
+                                <i class="bi bi-arrow-right fs-4 d-none d-sm-inline"></i>
+                                <i class="bi bi-arrow-down fs-4 d-inline d-sm-none"></i>
+                            </div>
+                            <div class="col-12 col-sm-5 text-sm-end">
+                                <small class="text-uppercase text-muted fw-semibold d-block">
+                                    <i class="bi bi-pin-map me-1"></i>To (Destination)
+                                </small>
+                                <span class="fw-semibold">@Model.AssetMovement?.DestinationLocation</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Key-Value Metadata List -->
+                    <dl class="row mb-0 gy-2">
+                        <dt class="col-sm-4 text-muted fw-medium">Tracking Code</dt>
+                        <dd class="col-sm-8 font-monospace">@Model.AssetMovement?.TrackingCode</dd>
+
+                        <dt class="col-sm-4 text-muted fw-medium">Current Custodian</dt>
+                        <dd class="col-sm-8">@Model.AssetMovement?.CurrentCustodian</dd>
+
+                        @if (!string.IsNullOrEmpty(Model.AssetMovement?.NewCustodian))
+                        {
+                            <dt class="col-sm-4 text-muted fw-medium">New Custodian</dt>
+                            <dd class="col-sm-8">@Model.AssetMovement.NewCustodian</dd>
+                        }
+
+                        <dt class="col-sm-4 text-muted fw-medium">Request Date</dt>
+                        <dd class="col-sm-8">@Model.AssetMovement?.RequestDate?.ToString("yyyy-MM-dd")</dd>
+
+                        @if (Model.AssetMovement?.DispatchDate.HasValue == true)
+                        {
+                            <dt class="col-sm-4 text-muted fw-medium">Dispatch Date</dt>
+                            <dd class="col-sm-8">@Model.AssetMovement.DispatchDate.Value.ToString("yyyy-MM-dd")</dd>
+                        }
+
+                        @if (Model.AssetMovement?.AcceptanceDate.HasValue == true)
+                        {
+                            <dt class="col-sm-4 text-muted fw-medium">Acceptance Date</dt>
+                            <dd class="col-sm-8">@Model.AssetMovement.AcceptanceDate.Value.ToString("yyyy-MM-dd")</dd>
+                        }
+
+                        @if (Model.AssetMovement?.ExpectedReturnDate.HasValue == true)
+                        {
+                            <dt class="col-sm-4 text-muted fw-medium">Expected Return</dt>
+                            <dd class="col-sm-8">@Model.AssetMovement.ExpectedReturnDate.Value.ToString("yyyy-MM-dd")</dd>
+                        }
+
+                        @if (Model.AssetMovement?.ApprovalRequired == true)
+                        {
+                            <dt class="col-sm-4 text-muted fw-medium">Approval Required</dt>
+                            <dd class="col-sm-8"><span class="badge bg-light text-dark border">Yes</span></dd>
+
+                            @if (!string.IsNullOrEmpty(Model.AssetMovement.ApprovedBy))
+                            {
+                                <dt class="col-sm-4 text-muted fw-medium">Approved By</dt>
+                                <dd class="col-sm-8">@Model.AssetMovement.ApprovedBy</dd>
+
+                                <dt class="col-sm-4 text-muted fw-medium">Approval Date</dt>
+                                <dd class="col-sm-8">@Model.AssetMovement.ApprovalDate?.ToString("yyyy-MM-dd")</dd>
+                            }
+                        }
+
+                        @if (!string.IsNullOrEmpty(Model.AssetMovement?.Comments))
+                        {
+                            <dt class="col-sm-4 text-muted fw-medium">Comments</dt>
+                            <dd class="col-sm-8 mb-0">
+                                <div class="bg-light border rounded p-2 small" style="white-space: pre-line;">@Model.AssetMovement.Comments</div>
+                            </dd>
+                        }
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Asset Information -->
+        <div class="col-12 col-lg-5">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-white py-3 d-flex align-items-center justify-content-between">
+                    <h2 class="h6 fw-bold mb-0">
+                        <i class="bi bi-laptop text-primary me-2"></i>Asset Information
+                    </h2>
+                    <span class="badge rounded-pill px-3 py-2 @GetAssetBadgeClass(Model.Asset?.Status)">
+                        @Model.Asset?.Status
+                    </span>
+                </div>
+
+                <div class="card-body d-flex flex-column justify-content-between">
+                    <div>
+                        <!-- Asset Identity Banner -->
+                        <div class="bg-light rounded p-3 border d-flex align-items-center gap-3 mb-3">
+                            <div class="bg-primary bg-opacity-10 text-primary rounded p-3 fs-4 lh-1">
+                                <i class="bi bi-laptop"></i>
+                            </div>
+                            <div class="overflow-hidden">
+                                <div class="fw-bold text-truncate">@Model.Asset?.AssetName</div>
+                                <div class="small text-muted font-monospace">TAG: @Model.Asset?.AssetNumber</div>
+                            </div>
+                        </div>
+
+                        <!-- Asset Details Definition List -->
+                        <dl class="row mb-0 gy-2">
+                            <dt class="col-5 text-muted fw-medium">Asset Name</dt>
+                            <dd class="col-7 fw-semibold">@Model.Asset?.AssetName</dd>
+
+                            <dt class="col-5 text-muted fw-medium">Asset Tag</dt>
+                            <dd class="col-7 font-monospace">@Model.Asset?.AssetNumber</dd>
+
+                            <dt class="col-5 text-muted fw-medium">Category ID</dt>
+                            <dd class="col-7">@(Model.Asset?.CategoryId?.ToString() ?? "—")</dd>
+
+                            <dt class="col-5 text-muted fw-medium">Status</dt>
+                            <dd class="col-7">
+                                <span class="badge rounded-pill @GetAssetBadgeClass(Model.Asset?.Status)">
+                                    @Model.Asset?.Status
+                                </span>
+                            </dd>
+
+                            <dt class="col-5 text-muted fw-medium">Location</dt>
+                            <dd class="col-7 mb-0">@Model.Asset?.Location</dd>
+                        </dl>
+                    </div>
+
+                    <div class="pt-3 mt-4 border-top">
+                        <a asp-page="/Assets/Details" asp-route-slug="@Model.Asset?.Slug" class="btn btn-outline-primary btn-sm w-100">
+                            View Complete Asset Details <i class="bi bi-arrow-up-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Conditional Full-Width Section 1: Repair Information -->
+    @if (Model.AssetMovement?.MovementType == "Repair" && Model.RepairRecord != null)
     {
+        var repairBadgeCls = Model.RepairRecord.RepairStatus switch
+        {
+            "Completed" => "bg-success text-white",
+            "In Progress" => "bg-primary text-white",
+            "Unrepairable" => "bg-danger text-white",
+            _ => "bg-secondary text-white"
+        };
+
         <div class="row mb-4">
-            <div class="col-md-12">
-                <div class="card">
-                    <div class="card-header">
-                        <h4>Repair Information</h4>
+            <div class="col-12">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-white py-3 d-flex align-items-center justify-content-between">
+                        <h2 class="h6 fw-bold mb-0">
+                            <i class="bi bi-tools text-primary me-2"></i>Repair Information
+                        </h2>
+                        <span class="badge rounded-pill px-3 py-2 @repairBadgeCls">
+                            @Model.RepairRecord.RepairStatus
+                        </span>
                     </div>
                     <div class="card-body">
-                        <div class="row mb-2">
-                            <div class="col-md-3 fw-bold">Service Provider:</div>
-                            <div class="col-md-9">@Model.RepairRecord.ServiceProvider</div>
-                        </div>
+                        <dl class="row mb-0 gy-2">
+                            <dt class="col-md-3 text-muted fw-medium">Service Provider</dt>
+                            <dd class="col-md-9">@Model.RepairRecord.ServiceProvider</dd>
 
-                        <div class="row mb-2">
-                            <div class="col-md-3 fw-bold">Issue Description:</div>
-                            <div class="col-md-9">@Model.RepairRecord.IssueDescription</div>
-                        </div>
+                            <dt class="col-md-3 text-muted fw-medium">Issue Description</dt>
+                            <dd class="col-md-9">@Model.RepairRecord.IssueDescription</dd>
 
-                        <div class="row mb-2">
-                            <div class="col-md-3 fw-bold">Repair Status:</div>
-                            <div class="col-md-9">
-                                <span class="badge @(Model.RepairRecord.RepairStatus == "Completed" ? "bg-success" :
-                                                                          Model.RepairRecord.RepairStatus == "In Progress" ? "bg-primary" :
-                                                                          Model.RepairRecord.RepairStatus == "Unrepairable" ? "bg-danger" : "bg-secondary")">
-                                @Model.RepairRecord.RepairStatus
-                            </span>
-                        </div>
-                    </div>
+                            <dt class="col-md-3 text-muted fw-medium">Repair Status</dt>
+                            <dd class="col-md-9">
+                                <span class="badge rounded-pill @repairBadgeCls">@Model.RepairRecord.RepairStatus</span>
+                            </dd>
 
-                    @if (!string.IsNullOrEmpty(Model.RepairRecord.Diagnosis))
-                        {
-                            <div class="row mb-2">
-                                <div class="col-md-3 fw-bold">Diagnosis:</div>
-                                <div class="col-md-9">@Model.RepairRecord.Diagnosis</div>
-                            </div>
-                        }
+                            @if (!string.IsNullOrEmpty(Model.RepairRecord.Diagnosis))
+                            {
+                                <dt class="col-md-3 text-muted fw-medium">Diagnosis</dt>
+                                <dd class="col-md-9">@Model.RepairRecord.Diagnosis</dd>
+                            }
 
-                        @if (Model.RepairRecord.RepairCost.HasValue)
-                        {
-                            <div class="row mb-2">
-                                <div class="col-md-3 fw-bold">Repair Cost:</div>
-                                <div class="col-md-9">@Model.RepairRecord.RepairCost.Value.ToString("C")</div>
-                            </div>
-                        }
+                            @if (Model.RepairRecord.RepairCost.HasValue)
+                            {
+                                <dt class="col-md-3 text-muted fw-medium">Repair Cost</dt>
+                                <dd class="col-md-9 fw-semibold">@Model.RepairRecord.RepairCost.Value.ToString("C")</dd>
+                            }
 
-                        @if (!string.IsNullOrEmpty(Model.RepairRecord.Technician))
-                        {
-                            <div class="row mb-2">
-                                <div class="col-md-3 fw-bold">Technician:</div>
-                                <div class="col-md-9">@Model.RepairRecord.Technician</div>
-                            </div>
-                        }
+                            @if (!string.IsNullOrEmpty(Model.RepairRecord.Technician))
+                            {
+                                <dt class="col-md-3 text-muted fw-medium">Technician</dt>
+                                <dd class="col-md-9">@Model.RepairRecord.Technician</dd>
+                            }
 
-                        @if (Model.RepairRecord.StartDate.HasValue)
-                        {
-                            <div class="row mb-2">
-                                <div class="col-md-3 fw-bold">Start Date:</div>
-                                <div class="col-md-9">@Model.RepairRecord.StartDate.Value.ToString("yyyy-MM-dd")</div>
-                            </div>
-                        }
+                            @if (Model.RepairRecord.StartDate.HasValue)
+                            {
+                                <dt class="col-md-3 text-muted fw-medium">Start Date</dt>
+                                <dd class="col-md-9">@Model.RepairRecord.StartDate.Value.ToString("yyyy-MM-dd")</dd>
+                            }
 
-                        @if (Model.RepairRecord.CompletionDate.HasValue)
-                        {
-                            <div class="row mb-2">
-                                <div class="col-md-3 fw-bold">Completion Date:</div>
-                                <div class="col-md-9">@Model.RepairRecord.CompletionDate.Value.ToString("yyyy-MM-dd")</div>
-                            </div>
-                        }
+                            @if (Model.RepairRecord.CompletionDate.HasValue)
+                            {
+                                <dt class="col-md-3 text-muted fw-medium">Completion Date</dt>
+                                <dd class="col-md-9">@Model.RepairRecord.CompletionDate.Value.ToString("yyyy-MM-dd")</dd>
+                            }
 
-                        @if (!string.IsNullOrEmpty(Model.RepairRecord.Notes))
-                        {
-                            <div class="row mb-2">
-                                <div class="col-md-3 fw-bold">Notes:</div>
-                                <div class="col-md-9">@Html.Raw(Model.RepairRecord.Notes.Replace(Environment.NewLine, "<br />"))</div>
-                            </div>
-                        }
+                            @if (!string.IsNullOrEmpty(Model.RepairRecord.Notes))
+                            {
+                                <dt class="col-md-3 text-muted fw-medium">Notes</dt>
+                                <dd class="col-md-9 mb-0">
+                                    <div class="bg-light border rounded p-2 small" style="white-space: pre-line;">@Model.RepairRecord.Notes</div>
+                                </dd>
+                            }
+                        </dl>
 
-                        <div class="row mb-2">
-                            <div class="col-md-12">
-                                <a asp-page="/AssetMovements/RepairUpdate" asp-route-id="@Model.RepairRecord.Id" class="btn btn-sm btn-outline-primary">
-                                    Update Repair Status
-                                </a>
-                            </div>
+                        <div class="pt-3 mt-3 border-top text-end">
+                            <a asp-page="/AssetMovements/RepairUpdate" asp-route-id="@Model.RepairRecord.Id" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-pencil-square me-1"></i>Update Repair Status
+                            </a>
                         </div>
                     </div>
                 </div>
@@ -254,94 +391,88 @@
         </div>
     }
 
-    @if (Model.AssetMovement.MovementType == "Disposal" && Model.DisposalRecord != null)
+    <!-- Conditional Full-Width Section 2: Disposal Information -->
+    @if (Model.AssetMovement?.MovementType == "Disposal" && Model.DisposalRecord != null)
     {
         <div class="row mb-4">
-            <div class="col-md-12">
-                <div class="card">
-                    <div class="card-header">
-                        <h4>Disposal Information</h4>
+            <div class="col-12">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-white py-3 d-flex align-items-center justify-content-between">
+                        <h2 class="h6 fw-bold mb-0">
+                            <i class="bi bi-recycle text-danger me-2"></i>Disposal Information
+                        </h2>
+                        <span class="badge rounded-pill px-3 py-2 @(Model.DisposalRecord.HasDisposalCertificate ? "bg-success text-white" : "bg-warning text-dark")">
+                            @(Model.DisposalRecord.HasDisposalCertificate ? "Certificate Available" : "Certificate Pending")
+                        </span>
                     </div>
                     <div class="card-body">
-                        <div class="row mb-2">
-                            <div class="col-md-3 fw-bold">Disposal Method:</div>
-                            <div class="col-md-9">@Model.DisposalRecord.DisposalMethod</div>
-                        </div>
+                        <dl class="row mb-0 gy-2">
+                            <dt class="col-md-3 text-muted fw-medium">Disposal Method</dt>
+                            <dd class="col-md-9">@Model.DisposalRecord.DisposalMethod</dd>
 
-                        <div class="row mb-2">
-                            <div class="col-md-3 fw-bold">Reason for Disposal:</div>
-                            <div class="col-md-9">@Model.DisposalRecord.ReasonForDisposal</div>
-                        </div>
+                            <dt class="col-md-3 text-muted fw-medium">Reason for Disposal</dt>
+                            <dd class="col-md-9">@Model.DisposalRecord.ReasonForDisposal</dd>
 
-                        @if (Model.DisposalRecord.BookValue.HasValue)
-                        {
-                            <div class="row mb-2">
-                                <div class="col-md-3 fw-bold">Book Value:</div>
-                                <div class="col-md-9">@Model.DisposalRecord.BookValue.Value.ToString("C")</div>
-                            </div>
-                        }
+                            @if (Model.DisposalRecord.BookValue.HasValue)
+                            {
+                                <dt class="col-md-3 text-muted fw-medium">Book Value</dt>
+                                <dd class="col-md-9">@Model.DisposalRecord.BookValue.Value.ToString("C")</dd>
+                            }
 
-                        @if (Model.DisposalRecord.DisposalValue.HasValue)
-                        {
-                            <div class="row mb-2">
-                                <div class="col-md-3 fw-bold">Disposal Value:</div>
-                                <div class="col-md-9">@Model.DisposalRecord.DisposalValue.Value.ToString("C")</div>
-                            </div>
-                        }
+                            @if (Model.DisposalRecord.DisposalValue.HasValue)
+                            {
+                                <dt class="col-md-3 text-muted fw-medium">Disposal Value</dt>
+                                <dd class="col-md-9">@Model.DisposalRecord.DisposalValue.Value.ToString("C")</dd>
+                            }
 
-                        @if (!string.IsNullOrEmpty(Model.DisposalRecord.DisposedTo))
-                        {
-                            <div class="row mb-2">
-                                <div class="col-md-3 fw-bold">Disposed To:</div>
-                                <div class="col-md-9">@Model.DisposalRecord.DisposedTo</div>
-                            </div>
-                        }
+                            @if (!string.IsNullOrEmpty(Model.DisposalRecord.DisposedTo))
+                            {
+                                <dt class="col-md-3 text-muted fw-medium">Disposed To</dt>
+                                <dd class="col-md-9">@Model.DisposalRecord.DisposedTo</dd>
+                            }
 
-                        @if (Model.DisposalRecord.DisposalDate.HasValue)
-                        {
-                            <div class="row mb-2">
-                                <div class="col-md-3 fw-bold">Disposal Date:</div>
-                                <div class="col-md-9">@Model.DisposalRecord.DisposalDate.Value.ToString("yyyy-MM-dd")</div>
-                            </div>
-                        }
+                            @if (Model.DisposalRecord.DisposalDate.HasValue)
+                            {
+                                <dt class="col-md-3 text-muted fw-medium">Disposal Date</dt>
+                                <dd class="col-md-9">@Model.DisposalRecord.DisposalDate.Value.ToString("yyyy-MM-dd")</dd>
+                            }
 
-                        @if (!string.IsNullOrEmpty(Model.DisposalRecord.ApprovedBy))
-                        {
-                            <div class="row mb-2">
-                                <div class="col-md-3 fw-bold">Approved By:</div>
-                                <div class="col-md-9">@Model.DisposalRecord.ApprovedBy</div>
-                            </div>
+                            @if (!string.IsNullOrEmpty(Model.DisposalRecord.ApprovedBy))
+                            {
+                                <dt class="col-md-3 text-muted fw-medium">Approved By</dt>
+                                <dd class="col-md-9">@Model.DisposalRecord.ApprovedBy</dd>
 
-                            <div class="row mb-2">
-                                <div class="col-md-3 fw-bold">Approval Date:</div>
-                                <div class="col-md-9">@Model.DisposalRecord.ApprovalDate?.ToString("yyyy-MM-dd")</div>
-                            </div>
-                        }
+                                <dt class="col-md-3 text-muted fw-medium">Approval Date</dt>
+                                <dd class="col-md-9">@Model.DisposalRecord.ApprovalDate?.ToString("yyyy-MM-dd")</dd>
+                            }
 
-                        @if (Model.DisposalRecord.HasDisposalCertificate)
-                        {
-                            <div class="row mb-2">
-                                <div class="col-md-3 fw-bold">Disposal Certificate:</div>
-                                <div class="col-md-9">Available</div>
-                            </div>
-                        }
+                            <dt class="col-md-3 text-muted fw-medium">Disposal Certificate</dt>
+                            <dd class="col-md-9">
+                                @if (Model.DisposalRecord.HasDisposalCertificate)
+                                {
+                                    <span class="badge bg-success text-white">Available</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary text-white">Pending</span>
+                                }
+                            </dd>
 
-                        @if (!string.IsNullOrEmpty(Model.DisposalRecord.Notes))
-                        {
-                            <div class="row mb-2">
-                                <div class="col-md-3 fw-bold">Notes:</div>
-                                <div class="col-md-9">@Html.Raw(Model.DisposalRecord.Notes.Replace(Environment.NewLine, "<br />"))</div>
-                            </div>
-                        }
+                            @if (!string.IsNullOrEmpty(Model.DisposalRecord.Notes))
+                            {
+                                <dt class="col-md-3 text-muted fw-medium">Notes</dt>
+                                <dd class="col-md-9 mb-0">
+                                    <div class="bg-light border rounded p-2 small" style="white-space: pre-line;">@Model.DisposalRecord.Notes</div>
+                                </dd>
+                            }
+                        </dl>
 
                         @if (Model.NeedsApproval)
                         {
-                            <div class="row mb-2">
-                                <div class="col-md-12">
-                                    <a asp-page="/AssetMovements/DisposalApproval" asp-route-id="@Model.DisposalRecord.Id" class="btn btn-sm btn-warning">
-                                        Approve Disposal
-                                    </a>
-                                </div>
+                            <div class="pt-3 mt-3 border-top text-end">
+                                <a asp-page="/AssetMovements/DisposalApproval" asp-route-id="@Model.DisposalRecord.Id" class="btn btn-sm btn-warning fw-semibold">
+                                    <i class="bi bi-shield-check me-1"></i>Approve Disposal
+                                </a>
                             </div>
                         }
                     </div>
@@ -350,21 +481,25 @@
         </div>
     }
 
-    <div class="row">
-        <div class="col-md-12">
-            <div class="d-flex gap-2">
-                @if (Model.CanDispatch)
+    <!-- Bottom Action Toolbar -->
+    <div class="card shadow-sm border-0">
+        <div class="card-body py-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <a asp-page="./Index" class="btn btn-secondary">
+                <i class="bi bi-arrow-left me-1"></i>Back to List
+            </a>
+
+            <div class="d-flex flex-wrap gap-2">
+                @if (Model.AssetMovement?.Status == "Pending" || Model.AssetMovement?.Status == "Pending Approval")
                 {
-                    <a asp-page="./Dispatch" asp-route-id="@Model.AssetMovement.Id" class="btn btn-primary">
-                        Dispatch Asset
+                    <a asp-page="./Edit" asp-route-id="@Model.AssetMovement.Id" class="btn btn-outline-secondary">
+                        <i class="bi bi-pencil me-1"></i>Edit
                     </a>
                 }
-
-                <a asp-page="./Index" class="btn btn-secondary">Back to List</a>
-
-                @if (Model.AssetMovement.Status == "Pending" || Model.AssetMovement.Status == "Pending Approval")
+                @if (Model.CanDispatch)
                 {
-                    <a asp-page="./Edit" asp-route-id="@Model.AssetMovement.Id" class="btn btn-outline-secondary">Edit</a>
+                    <a asp-page="./Dispatch" asp-route-id="@Model.AssetMovement?.Id" class="btn btn-primary">
+                        <i class="bi bi-send me-1"></i>Dispatch Asset
+                    </a>
                 }
             </div>
         </div>

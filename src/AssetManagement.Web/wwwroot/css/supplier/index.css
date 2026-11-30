@@ -1,0 +1,560 @@
+﻿
+/* ========================================
+   Supplier Management
+   ======================================== */
+
+.supplier-page {
+    --supplier-primary: #0D6EFD;
+    --supplier-heading: #0F172A;
+    --supplier-text: #334155;
+    --supplier-muted: #64748B;
+    --supplier-border: #E2E8F0;
+    --supplier-input-border: #D5DFED;
+    width: 100%;
+    min-width: 0;
+    font-family: Inter, system-ui, sans-serif;
+    font-size: 13px;
+    color: var(--supplier-text);
+}
+
+
+    /* ========================================
+   KPI Cards
+   ======================================== */
+
+    .supplier-page .supplier-stat-card {
+        background: #FFFFFF;
+        border: 1px solid var(--supplier-border);
+        border-radius: 12px;
+    }
+
+        .supplier-page .supplier-stat-card .card-body {
+            padding: 18px 20px;
+        }
+
+    .supplier-page .supplier-stat-label {
+        margin-bottom: 6px;
+        color: var(--supplier-muted);
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    .supplier-page .supplier-stat-value {
+        color: var(--supplier-heading);
+        font-size: 28px;
+        font-weight: 600;
+        line-height: 1.2;
+        letter-spacing: -0.6px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .supplier-page .supplier-stat-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        flex-shrink: 0;
+        border-radius: 10px;
+        font-size: 18px;
+    }
+
+    .supplier-page .icon-primary {
+        background: #EDF4FF;
+        color: #0D6EFD;
+    }
+
+    .supplier-page .icon-success {
+        background: #E8FAF1;
+        color: #047857;
+    }
+
+    .supplier-page .icon-neutral {
+        background: #F1F5F9;
+        color: #64748B;
+    }
+
+
+    /* ========================================
+   Table Card
+   ======================================== */
+
+    .supplier-page .supplier-table-card {
+        min-width: 0;
+        background: #FFFFFF;
+        border: 1px solid var(--supplier-border);
+        border-radius: 12px;
+        overflow: visible;
+    }
+
+
+    /* ========================================
+   Table Toolbar
+   ======================================== */
+
+    .supplier-page .supplier-toolbar {
+        padding: 18px 20px;
+    }
+
+    .supplier-page .supplier-toolbar-heading {
+        flex-shrink: 0;
+    }
+
+    .supplier-page .supplier-table-title {
+        color: var(--supplier-heading);
+        font-size: 18px;
+        font-weight: 600;
+        line-height: 1.4;
+    }
+
+    .supplier-page .supplier-table-subtitle {
+        color: var(--supplier-muted);
+        font-size: 13px;
+    }
+
+    .supplier-page .supplier-filter-form {
+        justify-content: flex-end;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+
+        /* ========================================
+   Search Controls
+   ======================================== */
+
+        .supplier-page .supplier-filter-form .form-control,
+        .supplier-page .supplier-filter-form .form-select {
+            height: 44px;
+            min-width: 0;
+            border: 1px solid var(--supplier-input-border);
+            border-radius: 8px;
+            color: var(--supplier-text);
+            font-family: inherit;
+            font-size: 13px;
+            transition: border-color 180ms ease, box-shadow 180ms ease;
+        }
+
+    .supplier-page .supplier-status-select {
+        width: 160px;
+    }
+
+    .supplier-page .supplier-search-input {
+        width: 238px;
+        max-width: 100%;
+    }
+
+        .supplier-page .supplier-search-input::placeholder {
+            color: #94A3B8;
+        }
+
+    .supplier-page .supplier-filter-form .form-control:focus,
+    .supplier-page .supplier-filter-form .form-select:focus {
+        border-color: var(--supplier-primary);
+        box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.08);
+    }
+
+    .supplier-page .supplier-filter-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 44px;
+        padding: 0 16px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 500;
+        white-space: nowrap;
+    }
+
+
+    /* ========================================
+   Table Layout
+   ======================================== */
+
+    .supplier-page .supplier-table-wrap {
+        width: 100%;
+        min-width: 0;
+        container-name: supplier-table;
+        container-type: inline-size;
+    }
+
+    .supplier-page .supplier-table {
+        --bs-table-hover-bg: #F8FAFC;
+        --bs-table-border-color: #E2E8F0;
+        width: 100%;
+        min-width: 0;
+        table-layout: fixed;
+        border-collapse: collapse;
+        margin-bottom: 0;
+    }
+
+
+        /* ========================================
+   Table Header
+   ======================================== */
+
+        .supplier-page .supplier-table thead th {
+            background: #F8FAFC;
+            color: var(--supplier-text);
+            font-size: 12px;
+            font-weight: 600;
+            line-height: 1.5;
+            padding: 14px 12px;
+            vertical-align: middle;
+            white-space: nowrap;
+            word-break: normal;
+            overflow-wrap: normal;
+            border-top: 1px solid var(--supplier-border);
+            border-bottom: 1px solid var(--supplier-border);
+        }
+
+
+        /* ========================================
+   Table Body
+   ======================================== */
+
+        .supplier-page .supplier-table tbody td {
+            padding: 15px 12px;
+            color: var(--supplier-text);
+            font-size: 13px;
+            font-weight: 400;
+            vertical-align: middle;
+            border-bottom: 1px solid var(--supplier-border);
+        }
+
+        .supplier-page .supplier-table tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+    .supplier-page .supplier-name {
+        color: var(--supplier-heading);
+        font-weight: 600;
+    }
+
+
+    /* ========================================
+   Column Widths
+   ======================================== */
+
+    .supplier-page .supplier-table th:nth-child(1) {
+        width: 19%;
+    }
+
+    .supplier-page .supplier-table th:nth-child(2) {
+        width: 17%;
+    }
+
+    .supplier-page .supplier-table th:nth-child(3) {
+        width: 14%;
+    }
+
+    .supplier-page .supplier-table th:nth-child(4) {
+        width: 20%;
+    }
+
+    .supplier-page .supplier-table th:nth-child(5) {
+        width: 14%;
+    }
+
+    .supplier-page .supplier-table th:nth-child(6) {
+        width: 10%;
+    }
+
+    .supplier-page .supplier-table th:nth-child(7) {
+        width: 6%;
+    }
+
+
+    /* ========================================
+   Text Truncation
+   ======================================== */
+
+    .supplier-page .supplier-truncate {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+
+    /* ========================================
+   Status Badges
+   ======================================== */
+
+    .supplier-page .supplier-status-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 6px 10px;
+        font-size: 11px;
+        font-weight: 500;
+        line-height: 1.3;
+        white-space: nowrap;
+    }
+
+    .supplier-page .supplier-status-dot {
+        width: 6px;
+        height: 6px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    .supplier-page .status-active {
+        background: #E8FAF1;
+        color: #047857;
+    }
+
+    .supplier-page .status-inactive {
+        background: #F1F5F9;
+        color: #475569;
+    }
+
+
+    /* ========================================
+   Action Buttons
+   ======================================== */
+
+    .supplier-page .supplier-action-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        padding: 0;
+        background: #FFFFFF;
+        border: 1px solid var(--supplier-border);
+        border-radius: 8px;
+        color: #64748B;
+        font-size: 14px;
+        transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+    }
+
+        .supplier-page .supplier-action-btn:hover,
+        .supplier-page .supplier-action-btn.show {
+            background: #EDF4FF;
+            border-color: #BFDBFE;
+            color: var(--supplier-primary);
+        }
+
+
+    /* ========================================
+   Action Dropdown
+   ======================================== */
+
+    .supplier-page .supplier-action-menu {
+        min-width: 165px;
+        padding: 5px;
+        border: 1px solid var(--supplier-border);
+        border-radius: 10px;
+        box-shadow: 0 6px 20px rgba(15, 23, 42, 0.07);
+        font-size: 13px;
+    }
+
+        .supplier-page .supplier-action-menu .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            border-radius: 6px;
+            color: var(--supplier-text);
+            font-size: 13px;
+            font-weight: 500;
+            transition: background-color 180ms ease, color 180ms ease;
+        }
+
+            .supplier-page .supplier-action-menu .dropdown-item i {
+                width: 16px;
+                text-align: center;
+                color: var(--supplier-muted);
+            }
+
+            .supplier-page .supplier-action-menu .dropdown-item:hover,
+            .supplier-page .supplier-action-menu .dropdown-item:focus {
+                background: #EDF4FF;
+                color: var(--supplier-primary);
+            }
+
+                .supplier-page .supplier-action-menu .dropdown-item:hover i {
+                    color: var(--supplier-primary);
+                }
+
+        .supplier-page .supplier-action-menu .dropdown-divider {
+            margin: 4px 0;
+            border-color: var(--supplier-border);
+        }
+
+
+    /* ========================================
+   Empty State
+   ======================================== */
+
+    .supplier-page .supplier-empty-state {
+        color: var(--supplier-muted);
+    }
+
+        .supplier-page .supplier-empty-state > i {
+            font-size: 28px;
+            color: #94A3B8;
+        }
+
+        .supplier-page .supplier-empty-state h6 {
+            color: var(--supplier-heading);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .supplier-page .supplier-empty-state p {
+            font-size: 13px;
+        }
+
+
+    /* ========================================
+   Pagination
+   ======================================== */
+
+    .supplier-page .supplier-pagination {
+        border-top: 1px solid var(--supplier-border);
+        border-radius: 0 0 12px 12px;
+    }
+
+        .supplier-page .supplier-pagination .table-footer {
+            border-top: 0;
+        }
+
+
+/* ========================================
+   Compact Table
+   ======================================== */
+
+@container supplier-table (max-width: 1100px) {
+
+    .supplier-page .supplier-table thead th {
+        padding: 12px 8px;
+        font-size: 11px;
+    }
+
+    .supplier-page .supplier-table tbody td {
+        padding: 13px 8px;
+        font-size: 12px;
+    }
+
+    .supplier-page .supplier-status-badge {
+        padding: 5px 8px;
+    }
+}
+
+
+/* ========================================
+   Responsive Stacked Records
+   No Horizontal Scrolling
+   ======================================== */
+
+@container supplier-table (max-width: 900px) {
+
+    .supplier-page .supplier-table,
+    .supplier-page .supplier-table tbody {
+        display: block;
+        width: 100%;
+    }
+
+        .supplier-page .supplier-table thead {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+        }
+
+        .supplier-page .supplier-table tbody tr {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            padding: 16px;
+            border-top: 1px solid var(--supplier-border);
+        }
+
+        .supplier-page .supplier-table tbody td {
+            display: block;
+            width: 100%;
+            min-width: 0;
+            padding: 0;
+            border: 0;
+            text-align: left !important;
+        }
+
+            .supplier-page .supplier-table tbody td[data-label]::before {
+                content: attr(data-label);
+                display: block;
+                margin-bottom: 5px;
+                color: var(--supplier-muted);
+                font-size: 11px;
+                font-weight: 600;
+            }
+
+    .supplier-page .supplier-truncate {
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .supplier-page .supplier-empty-row td {
+        grid-column: 1 / -1;
+        text-align: center !important;
+    }
+}
+
+
+/* ========================================
+   Mobile Toolbar
+   ======================================== */
+
+@media (max-width: 767.98px) {
+
+    .supplier-page .supplier-toolbar {
+        padding: 16px;
+    }
+
+    .supplier-page .supplier-filter-form {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .supplier-page .supplier-status-select,
+    .supplier-page .supplier-search-input {
+        flex: 1 1 180px;
+        width: auto;
+    }
+
+    .supplier-page .supplier-stat-card .card-body {
+        padding: 16px;
+    }
+
+    .supplier-page .supplier-stat-value {
+        font-size: 26px;
+    }
+}
+
+@container supplier-table (max-width: 420px) {
+
+    .supplier-page .supplier-table tbody tr {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+
+/* ========================================
+   Reduced Motion
+   ======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .supplier-page .supplier-filter-form .form-control,
+    .supplier-page .supplier-filter-form .form-select,
+    .supplier-page .supplier-action-btn,
+    .supplier-page .supplier-action-menu .dropdown-item {
+        transition: none;
+    }
+}

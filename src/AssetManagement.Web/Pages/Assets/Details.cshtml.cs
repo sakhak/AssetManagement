@@ -1,5 +1,6 @@
 using AssetManagement.Application.Common;
 using AssetManagement.Application.Common.Constants;
+using AssetManagement.Application.Common.Models;
 using AssetManagement.Application.Contracts.Onboarding;
 using AssetManagement.Application.Features.Depreciation;
 using AssetManagement.Application.Abstractions.Persistence;
@@ -30,21 +31,42 @@ public class Details(ISender sender) : PageModel
 
     public async Task<IActionResult> OnGetAsync(string? slug)
     {
-        if (string.IsNullOrEmpty(slug))
+        //if (string.IsNullOrWhiteSpace(slug))
+        //{
+        //    HttpContext.Items[ApplicationConstants.LogKey.Description] =
+        //        ApplicationConstants.MessageResponse.NotFound;
+
+        //    return NotFound();
+        //}
+
+        //var result = await sender.Send(new GetAssetBySlugQuery(slug));
+
+        //HttpContext.Items[ApplicationConstants.LogKey.Description] =
+        //    result.Message;
+
+        //if (!result.Succeeded || result.Data is null)
+        //{
+        //    return NotFound();
+        //}
+
+        //Asset = result.Data;
+        if (string.IsNullOrWhiteSpace(slug))
         {
-            HttpContext.Items[ApplicationConstants.LogKey.Description] = ApplicationConstants.MessageResponse.NotFound;
             return NotFound();
         }
 
         var result = await sender.Send(new GetAssetBySlugQuery(slug));
 
-        HttpContext.Items[ApplicationConstants.LogKey.Description] = result.Message;
-
-        if (!result.Succeeded) return NotFound();
+        if (!result.Succeeded || result.Data is null)
+        {
+            return NotFound();
+        }
 
         Asset = result.Data;
+
         await LoadDepreciationAsync();
         await LoadMaintenanceAsync();
+
         return Page();
     }
 
@@ -70,6 +92,61 @@ public class Details(ISender sender) : PageModel
     {
         Depreciation = (await sender.Send(new GetAssetDepreciationQuery(Asset!.Id))).Data;
         Profiles = (await sender.Send(new GetDepreciationProfilesQuery())).Data ?? [];
+    }
+    public async Task<IActionResult> OnPostUploadCoverImageAsync(
+    int id,
+    IFormFile? CoverImage)
+    {
+        var result = await sender.Send(new GetAssetByIdQuery(id));
+
+        if (!result.Succeeded || result.Data is null)
+        {
+            return NotFound();
+        }
+
+        var asset = result.Data;
+
+        if (CoverImage is null || CoverImage.Length == 0)
+        {
+            TempData["Error"] = "Please select an image.";
+
+            return RedirectToPage(new { slug = asset.Slug });
+        }
+
+        if (!CoverImage.ContentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
+        {
+            TempData["Error"] = "Please select a valid image file.";
+
+            return RedirectToPage(new { slug = asset.Slug });
+        }
+
+        if (CoverImage.Length > CreateAssetCommandValidator.MaxImageSizeBytes)
+        {
+            TempData["Error"] = "File size exceeds the 5MB limit.";
+
+            return RedirectToPage(new { slug = asset.Slug });
+        }
+
+        await using var stream = CoverImage.OpenReadStream();
+        using var memoryStream = new MemoryStream();
+        await stream.CopyToAsync(memoryStream);
+
+        var updateResult = await sender.Send(new UpdateAssetImageCommand(
+            asset.Id,
+            memoryStream.ToArray(),
+            Path.GetFileName(CoverImage.FileName),
+            CoverImage.ContentType));
+
+        if (!updateResult.Succeeded)
+        {
+            TempData["Error"] = updateResult.Message;
+
+            return RedirectToPage(new { slug = asset.Slug });
+        }
+
+        TempData["Success"] = "Asset image updated successfully.";
+
+        return RedirectToPage(new { slug = asset.Slug });
     }
 
     public IActionResult OnPostDeleteAsync(int id) => RedirectToPage("/Assets/Index");

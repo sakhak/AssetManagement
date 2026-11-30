@@ -2,85 +2,371 @@
 @model AssetManagement.Web.Pages.Maintenance.Schedules.IndexModel
 @using AssetManagement.Domain.Constants
 @using AssetManagement.Web.Models
+
 @{
     Layout = "Shared/_Layout";
+
     ViewData["Title"] = "Maintenance Schedules";
     ViewData["Tab"] = "schedules";
-    var heading = new HeadingModel { Crumb = "Asset Operations", Title = "Maintenance Schedules", Subtitle = "Recurring maintenance per asset. Completing work moves the next due date forward." };
-    if (Model.CanManage) heading.Actions.Add(new HeadingAction("New Schedule", "/Maintenance/Schedules/Create", null, true));
+
+    var heading = new HeadingModel
+    {
+        Crumb = "Asset Operations",
+        Title = "Maintenance Schedules",
+        Subtitle = "Recurring maintenance per asset. Completing work moves the next due date forward."
+    };
+
+    if (Model.CanManage)
+    {
+        heading.Actions.Add(
+            new HeadingAction(
+                "New Schedule",
+                "/Maintenance/Schedules/Create",
+                null,
+                true
+            )
+        );
+    }
+
+    var hasFilter =
+        !string.IsNullOrEmpty(Model.SearchTerm) ||
+        !string.IsNullOrEmpty(Model.Status);
 }
 
-<partial name="_Heading" model="heading" />
-<partial name="_Tabs" />
-<partial name="_Messages" />
+<link rel="stylesheet"
+      href="~/css/maintenance/schedules/index.css"
+      asp-append-version="true" />
 
-<div class="table-card">
-    <div class="table-toolbar">
-        <div>
-            <p class="table-toolbar-title">Schedules</p>
-            <p class="table-toolbar-sub">@Model.Schedules.Count found</p>
-        </div>
-        <form method="get" class="table-toolbar-controls" style="display:flex; align-items:center; gap:8px;">
-            <select name="Status" class="toolbar-select" style="width:auto;" onchange="this.form.submit()">
-                <option value="">All</option>
-                <option value="Active" selected="@(Model.Status == "Active")">Active</option>
-                <option value="Inactive" selected="@(Model.Status == "Inactive")">Inactive</option>
-            </select>
-            <div class="toolbar-search">
-                <input type="text" name="SearchTerm" value="@Model.SearchTerm" placeholder="Asset or work…" style="width:200px;" />
-            </div>
-            @if (!string.IsNullOrEmpty(Model.SearchTerm) || !string.IsNullOrEmpty(Model.Status))
-            {
-                <a asp-page="Index" class="toolbar-btn" style="color:#DC2626; border-color:#FCA5A5;">Clear</a>
-            }
-        </form>
+<div class="schedule-page animate-fade">
+
+    <!-- Page Heading -->
+    <partial name="_Heading" model="heading" />
+
+    <!-- Maintenance Tabs -->
+    <div class="schedule-tabs mb-3">
+        <partial name="_Tabs" />
     </div>
 
-    <div style="overflow-x:auto;">
-        <table class="modern-table">
-            <thead>
-                <tr>
-                    <th>Asset</th>
-                    <th>Work</th>
-                    <th>Every</th>
-                    <th>Next due</th>
-                    <th>Reminder</th>
-                    <th>State</th>
-                    <th>Status</th>
-                    @if (Model.CanManage)
-                    {
-                        <th class="text-right">Actions</th>
-                    }
-                </tr>
-            </thead>
-            <tbody>
-                @if (Model.Schedules.Count == 0)
+    <!-- Messages -->
+    <partial name="_Messages" />
+
+    <!-- Maintenance Schedules Card -->
+    <div class="card schedule-table-card">
+
+        <!-- Table Toolbar -->
+        <div class="card-body schedule-toolbar
+            d-flex align-items-center
+            justify-content-between
+            flex-wrap gap-3">
+
+            <!-- Table Heading -->
+            <div class="schedule-toolbar-heading">
+
+                <h2 class="schedule-table-title mb-1">
+                    Schedules
+                </h2>
+
+                <p class="schedule-table-subtitle mb-0">
+                    @Model.Schedules.Count schedules found
+                </p>
+
+            </div>
+
+            <!-- Search and Filters -->
+            <form method="get"
+                  class="schedule-filter-form
+                d-flex align-items-center
+                flex-wrap gap-2">
+
+                <!-- Status Filter -->
+                <select name="Status"
+                        class="form-select schedule-status-select"
+                        aria-label="Filter by status"
+                        onchange="this.form.submit()">
+
+                    <option value="">
+                        All statuses
+                    </option>
+
+                    <option value="Active"
+                            selected="@(Model.Status == "Active")">
+                        Active
+                    </option>
+
+                    <option value="Inactive"
+                            selected="@(Model.Status == "Inactive")">
+                        Inactive
+                    </option>
+
+                </select>
+
+                <!-- Search Input -->
+                <input type="search"
+                       name="SearchTerm"
+                       value="@Model.SearchTerm"
+                       class="form-control schedule-search-input"
+                       placeholder="Search in table..."
+                       aria-label="Search maintenance schedules" />
+
+                <!-- Search Button -->
+                <button type="submit"
+                        class="btn btn-primary
+                    schedule-filter-btn
+                    hover-button hover-press">
+
+                    <i class="fa-solid fa-magnifying-glass me-1"
+                       aria-hidden="true"></i>
+
+                    Search
+
+                </button>
+
+                <!-- Clear Filters -->
+                @if (hasFilter)
                 {
-                    <tr><td colspan="8"><div class="empty-state"><p>No schedules yet.</p></div></td></tr>
+                    <a asp-page="Index"
+                       class="btn btn-outline-secondary
+                        schedule-filter-btn hover-button">
+
+                        <i class="fa-solid fa-xmark me-1"
+                           aria-hidden="true"></i>
+
+                        Clear
+
+                    </a>
                 }
-                @foreach (var s in Model.Schedules)
-                {
-                    var active = s.Status == AssetManagement.Domain.Constants.StatusCode.Active;
+
+            </form>
+
+        </div>
+
+        <!-- Table Container -->
+        <div class="schedule-table-wrap">
+
+            <table class="table table-hover align-middle
+                mb-0 schedule-table
+                @(Model.CanManage ? "has-actions" : "")">
+
+                <thead>
                     <tr>
-                        <td><div class="cell-name">@s.AssetName</div><span class="cell-mono">@s.AssetNumber</span></td>
-                        <td><span class="cell-text">@s.Title</span></td>
-                        <td><span class="cell-text">@s.IntervalMonths months</span></td>
-                        <td><span class="cell-text">@s.NextDueDate.ToString("dd MMM yyyy")</span></td>
-                        <td><span class="cell-text">@s.LeadDays days before</span></td>
-                        <td>
-                            @if (active)
-                            {
-                                <span class="status-badge @MaintenanceUi.StateClass(s.DueState)"><span class="dot"></span>@MaintenanceUi.StateText(s.DueState)</span>
-                            }
-                        </td>
-                        <td><span class="status-badge @(active ? "active" : "inactive")"><span class="dot"></span>@(active ? "Active" : "Inactive")</span></td>
+
+                        <th scope="col">Asset</th>
+
+                        <th scope="col">Work</th>
+
+                        <th scope="col">Every</th>
+
+                        <th scope="col">Next due</th>
+
+                        <th scope="col">Reminder</th>
+
+                        <th scope="col">State</th>
+
+                        <th scope="col">Status</th>
+
                         @if (Model.CanManage)
                         {
-                            <td class="text-right"><a asp-page="Edit" asp-route-id="@s.Id" class="toolbar-btn">Edit</a></td>
+                            <th scope="col" class="text-end">
+                                Actions
+                            </th>
                         }
+
                     </tr>
-                }
-            </tbody>
-        </table>
+                </thead>
+
+                <tbody>
+
+                    <!-- Empty State -->
+                    @if (Model.Schedules.Count == 0)
+                    {
+                        <tr class="schedule-empty-row">
+
+                            <td colspan="@(Model.CanManage ? 8 : 7)"
+                                class="text-center">
+
+                                <div class="schedule-empty-state py-5">
+
+                                    <i class="fa-regular fa-calendar
+                                    d-block mb-3"
+                                       aria-hidden="true"></i>
+
+                                    <h6 class="mb-1">
+                                        No schedules yet.
+                                    </h6>
+
+                                    <p class="text-secondary mb-0">
+                                        No maintenance schedules to display.
+                                    </p>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+                    }
+
+                    <!-- Schedule Records -->
+                    @foreach (var s in Model.Schedules)
+                    {
+                        var active =
+                            string.Equals(s.Status, "ACTIVE", StringComparison.OrdinalIgnoreCase);
+
+                        <tr>
+
+                            <!-- Asset -->
+                            <td data-label="Asset">
+
+                                <div class="schedule-asset">
+
+                                    <span class="schedule-asset-name
+                                        schedule-truncate"
+                                          title="@s.AssetName">
+
+                                        @s.AssetName
+
+                                    </span>
+
+                                    <span class="schedule-asset-number
+                                        schedule-truncate"
+                                          title="@s.AssetNumber">
+
+                                        @s.AssetNumber
+
+                                    </span>
+
+                                </div>
+
+                            </td>
+
+                            <!-- Maintenance Work -->
+                            <td data-label="Work">
+
+                                <span class="schedule-truncate"
+                                      title="@s.Title">
+
+                                    @s.Title
+
+                                </span>
+
+                            </td>
+
+                            <!-- Interval -->
+                            <td data-label="Every">
+
+                                <span class="schedule-nowrap">
+                                    @s.IntervalMonths months
+                                </span>
+
+                            </td>
+
+                            <!-- Next Due Date -->
+                            <td data-label="Next due">
+
+                                <span class="schedule-date">
+
+                                    @s.NextDueDate.ToString("dd MMM yyyy")
+
+                                </span>
+
+                            </td>
+
+                            <!-- Reminder -->
+                            <td data-label="Reminder">
+
+                                <span class="schedule-nowrap">
+
+                                    @s.LeadDays days before
+
+                                </span>
+
+                            </td>
+
+                            <!-- Maintenance State -->
+                            <td data-label="State">
+
+                                @if (active)
+                                {
+                                    <span class="status-badge
+                                        schedule-state-badge
+                                        @MaintenanceUi.StateClass(s.DueState)">
+
+                                        <span class="dot"></span>
+
+                                        @MaintenanceUi.StateText(s.DueState)
+
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-secondary">
+                                        &mdash;
+                                    </span>
+                                }
+
+                            </td>
+
+                            <!-- Status -->
+                            <td data-label="Status">
+
+                                <span class="badge rounded-pill
+                                    schedule-status-badge
+                                    @(active
+    ? "status-active"
+    : "status-inactive")">
+
+                                    <span class="schedule-status-dot"></span>
+
+                                    @(active ? "Active" : "Inactive")
+
+                                </span>
+
+                            </td>
+
+                            <!-- Actions -->
+                            @if (Model.CanManage)
+                            {
+                                <td data-label="Actions"
+                                    class="text-end">
+
+                                    <a asp-page="Edit"
+                                       asp-route-id="@s.Id"
+                                       class="btn btn-outline-secondary
+                                        schedule-action-btn
+                                        hover-button hover-press">
+
+                                        <i class="fa-regular fa-pen-to-square"
+                                           aria-hidden="true"></i>
+
+                                        <span>Edit</span>
+
+                                    </a>
+
+                                </td>
+                            }
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- Table Footer -->
+        <div class="schedule-table-footer
+            d-flex align-items-center
+            justify-content-between
+            flex-wrap gap-2">
+
+            <span>
+                Total:
+                <strong>@Model.Schedules.Count</strong>
+                maintenance schedules
+            </span>
+
+        </div>
+
     </div>
+
 </div>

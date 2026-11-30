@@ -7,78 +7,70 @@
     var heading = new HeadingModel { Crumb = "Asset Operations", Title = "Asset Categories", Subtitle = "Classify assets and set the default depreciation profile for new assets of each category." };
     if (Model.CanManage) heading.Actions.Add(new HeadingAction("New Category", "/AssetCategories/Create", null, true));
 }
-
-<partial name="_Heading" model="heading" />
-<partial name="_Messages" />
-
-<div class="stat-cards-grid" style="grid-template-columns:repeat(3,1fr);">
-    <div class="stat-card"><div class="stat-value">@Model.ActiveCount</div><div class="stat-label">Active categories</div></div>
-    <div class="stat-card"><div class="stat-value">@Model.InactiveCount</div><div class="stat-label">Inactive</div></div>
-    <div class="stat-card"><div class="stat-value">@Model.AssignedAssets.ToString("N0")</div><div class="stat-label">Assets with a category</div></div>
-</div>
-
-<div class="table-card">
-    <div class="table-toolbar">
-        <div>
-            <p class="table-toolbar-title">Categories</p>
-            <p class="table-toolbar-sub">@Model.TotalItems found</p>
+<link rel="stylesheet" href="~/css/asset-categories/index.css" asp-append-version="true" />
+<div class="category-page animate-fade">
+    <partial name="_Heading" model="heading" />
+    <partial name="_Messages" />
+    <div class="row g-3 mb-3">
+        <div class="col-md-4">
+            <div class="card category-kpi hover-border"><div class="card-body d-flex align-items-center justify-content-between gap-2"><div><div class="category-label">Active categories</div><div class="category-value">@Model.ActiveCount</div></div><span class="category-icon"><i class="fa-solid fa-layer-group" aria-hidden="true"></i></span></div></div>
         </div>
-        <div class="table-toolbar-controls">
-            <form method="get" style="display:flex; align-items:center; gap:8px;">
-                <select name="Status" class="toolbar-select" style="width:auto;" onchange="this.form.submit()">
+        <div class="col-md-4">
+            <div class="card category-kpi hover-border"><div class="card-body d-flex align-items-center justify-content-between gap-2"><div><div class="category-label">Inactive</div><div class="category-value">@Model.InactiveCount</div></div><span class="category-icon neutral"><i class="fa-solid fa-box-archive" aria-hidden="true"></i></span></div></div>
+        </div>
+        <div class="col-md-4">
+            <div class="card category-kpi hover-border"><div class="card-body d-flex align-items-center justify-content-between gap-2"><div><div class="category-label">Assets with a category</div><div class="category-value">@Model.AssignedAssets.ToString("N0")</div></div><span class="category-icon"><i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i></span></div></div>
+        </div>
+    </div>
+    <div class="card category-panel">
+        <div class="category-toolbar d-flex align-items-center justify-content-between flex-wrap gap-3">
+            <div><h2 class="category-title mb-1">Categories</h2><p class="category-label mb-0">@Model.TotalItems found</p></div>
+            <form method="get" class="category-filters d-flex align-items-center flex-wrap gap-2">
+                <input type="hidden" name="pageSize" value="@Model.PageSize" />
+                <select name="Status" class="form-select category-status" aria-label="Filter by status" onchange="this.form.submit()">
                     <option value="">All statuses</option>
                     <option value="Active" selected="@(Model.Status == "Active")">Active</option>
                     <option value="Inactive" selected="@(Model.Status == "Inactive")">Inactive</option>
                 </select>
-                <div class="toolbar-search">
-                    <input type="text" name="SearchTerm" value="@Model.SearchTerm" placeholder="Code or name…" style="width:200px;" />
-                </div>
+                <input type="search" name="SearchTerm" value="@Model.SearchTerm" class="form-control category-search" placeholder="Search in table..." aria-label="Search by code or name" />
+                <button type="submit" class="btn btn-primary hover-button"><i class="fa-solid fa-magnifying-glass me-1" aria-hidden="true"></i> Search</button>
                 @if (!string.IsNullOrEmpty(Model.SearchTerm) || !string.IsNullOrEmpty(Model.Status))
                 {
-                    <a asp-page="Index" class="toolbar-btn" style="color:#DC2626; border-color:#FCA5A5;">Clear</a>
+                    <a asp-page="Index" class="btn btn-outline-secondary hover-button">Clear</a>
                 }
             </form>
         </div>
-    </div>
-
-    <div style="overflow-x:auto;">
-        <table class="modern-table">
-            <thead>
-                <tr>
-                    <th>Code</th>
-                    <th>Name</th>
-                    <th>Description</th>
-                    <th>Default profile</th>
-                    <th class="text-right">Assets</th>
-                    <th>Status</th>
-                    @if (Model.CanManage)
-                    {
-                        <th class="text-right">Actions</th>
-                    }
-                </tr>
-            </thead>
+        <div class="category-table-wrap">
+            <table class="table table-hover align-middle mb-0 category-table">
+                <thead><tr><th scope="col">Code</th><th scope="col">Name</th><th scope="col">Description</th><th scope="col">Default profile</th><th scope="col" class="text-end">Assets</th><th scope="col">Status</th>@if (Model.CanManage) {
+                    <th scope="col" class="text-end">Actions</th>
+                }
+            </tr></thead>
             <tbody>
                 @if (Model.Categories.Count == 0)
                 {
-                    <tr><td colspan="7"><div class="empty-state"><p>No categories found.</p></div></td></tr>
+                    <tr class="category-empty"><td colspan="@(Model.CanManage ? 7 : 6)" class="text-center py-5 text-secondary">No categories found.</td></tr>
                 }
                 @foreach (var c in Model.Categories)
                 {
-                    var active = c.Status == "ACTIVE";
+                    var active = string.Equals(c.Status?.Trim(), "ACTIVE", StringComparison.OrdinalIgnoreCase);
                     <tr>
-                        <td><span class="cell-mono">@c.Code</span></td>
-                        <td><div class="cell-name">@c.Name</div></td>
-                        <td><span class="cell-text">@c.Description</span></td>
-                        <td><span class="cell-text">@(c.DefaultProfileCode ?? "Default (5 years)")</span></td>
-                        <td class="text-right"><a asp-page="/Assets/Index" asp-route-searchBy="Category" asp-route-searchTerm="@c.Id" class="cell-text">@c.AssetCount</a></td>
-                        <td><span class="status-badge @(active ? "active" : "inactive")"><span class="dot"></span>@(active ? "Active" : "Inactive")</span></td>
+                        <td data-label="Code"><span class="category-code" title="@c.Code">@c.Code</span></td>
+                        <td data-label="Name"><span class="category-name" title="@c.Name">@c.Name</span></td>
+                        <td data-label="Description"><span class="category-description" title="@c.Description">@c.Description</span></td>
+                        <td data-label="Default profile"><span class="category-description" title="@(c.DefaultProfileCode ?? "Default (5 years)")">@(c.DefaultProfileCode ?? "Default (5 years)")</span></td>
+                        <td data-label="Assets" class="text-end"><a asp-page="/Assets/Index" asp-route-searchBy="Category" asp-route-searchTerm="@c.Id" class="category-count">@c.AssetCount</a></td>
+                        <td data-label="Status"><span class="badge rounded-pill category-badge @(active ? "is-active" : "is-inactive")"><span class="category-dot"></span>@(active ? "Active" : "Inactive")</span></td>
                         @if (Model.CanManage)
                         {
-                            <td class="text-right">
-                                <a asp-page="Edit" asp-route-id="@c.Id" class="toolbar-btn">Edit</a>
-                                <form method="post" asp-page-handler="Toggle" asp-route-id="@c.Id" style="display:inline;">
-                                    <button type="submit" class="toolbar-btn">@(active ? "Deactivate" : "Activate")</button>
-                                </form>
+                            <td data-label="Actions" class="text-end">
+                                <div class="dropdown">
+                                    <button type="button" class="btn category-action hover-button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Actions for @c.Name"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i></button>
+                                    <ul class="dropdown-menu dropdown-menu-end">
+                                        <li><a asp-page="Edit" asp-route-id="@c.Id" class="dropdown-item">Edit</a></li>
+                                        <li><form method="post" asp-page-handler="Toggle" asp-route-id="@c.Id"><button type="submit" class="dropdown-item">@(active ? "Deactivate" : "Activate")</button></form></li>
+                                    </ul>
+                                </div>
                             </td>
                         }
                     </tr>
@@ -86,7 +78,6 @@
             </tbody>
         </table>
     </div>
-
-    <partial name="_Pager" model="@((Model.PageNumber, Model.TotalPages, Model.TotalItems, "categories",
-        (Func<int, string>)(p => Url.Page("Index", new { pageNumber = p, pageSize = Model.PageSize, searchTerm = Model.SearchTerm, status = Model.Status })!)))" />
+    <partial name="_Pager" model="@((Model.PageNumber, Model.TotalPages, Model.TotalItems, "categories", (Func<int, string>)(p => Url.Page("Index", new { pageNumber = p, pageSize = Model.PageSize, searchTerm = Model.SearchTerm, status = Model.Status })!)))" />
+</div>
 </div>

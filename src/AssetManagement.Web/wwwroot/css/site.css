@@ -922,3 +922,22 @@ span.ag-icon.ag-icon-filter {
         margin-top: 1.42rem;
     }
 }
+.sidebar-brand-icon {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    padding: 0;
+    overflow: visible;
+}
+
+    .sidebar-brand-icon .sidebar-logo {
+        display: block;
+        width: 44px;
+        height: 44px;
+        max-width: none;
+        object-fit: contain;
+    }

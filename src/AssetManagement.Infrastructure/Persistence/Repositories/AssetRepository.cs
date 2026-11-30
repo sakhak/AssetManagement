@@ -44,8 +44,12 @@ internal sealed class AssetRepository(AppDbContext db) : IAssetRepository
     public Task<Asset?> GetActiveByIdAsync(int id, CancellationToken ct) =>
         db.Assets.FirstOrDefaultAsync(a => a.Id == id && a.Deleted == 0, ct);
 
-    public Task<Asset?> GetActiveBySlugAsync(string slug, CancellationToken ct) =>
-        db.Assets.Include(a => a.File).FirstOrDefaultAsync(a => a.Slug == slug && a.Deleted == 0, ct);
+    public Task<Asset?> GetActiveBySlugAsync(
+    string slug, CancellationToken ct) =>
+    db.Assets
+        .Include(a => a.File)
+        .FirstOrDefaultAsync(
+            a => a.Slug == slug && a.Deleted == 0, ct);
 
     public Task<Asset?> GetActiveByNumberAsync(string assetNumber, CancellationToken ct)
     {

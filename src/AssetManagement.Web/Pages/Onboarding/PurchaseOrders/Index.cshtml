@@ -1,85 +1,506 @@
 @page
 @model AssetManagement.Web.Pages.Onboarding.PurchaseOrders.IndexModel
 @using AssetManagement.Web.Models
+
 @{
     Layout = "Shared/_Layout";
+
     ViewData["Title"] = "Purchase Orders";
     ViewData["Tab"] = "po";
+
     var canCreate = Model.UserPermAccess.Contains("PO_CREATE");
-    var heading = new HeadingModel { Title = "Purchase Orders", Subtitle = "Order assets from vendors before goods are received." };
-    if (canCreate) heading.Actions.Add(new HeadingAction("New Purchase Order", "/Onboarding/PurchaseOrders/Create", null, true));
-    string[] statuses = ["Draft", "Approved", "PartiallyReceived", "Received", "Cancelled"];
+
+    string[] statuses =
+    [
+        "Draft",
+        "Approved",
+        "PartiallyReceived",
+        "Received",
+        "Cancelled"
+    ];
+
+    string StatusStyle(string? status)
+    {
+        return status?.Trim().ToLowerInvariant() switch
+        {
+            "draft" => "po-status-draft",
+            "approved" => "po-status-approved",
+            "partiallyreceived" => "po-status-partial",
+            "partially received" => "po-status-partial",
+            "received" => "po-status-received",
+            "cancelled" => "po-status-cancelled",
+            "canceled" => "po-status-cancelled",
+            _ => "po-status-unknown"
+        };
+    }
 }
 
-<partial name="_Heading" model="heading" />
-<partial name="_Tabs" />
-<partial name="_Messages" />
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/motion.css"
+          asp-append-version="true" />
 
-<div class="table-card">
-    <div class="table-toolbar">
+    <link rel="stylesheet"
+          href="~/css/onboarding/purchase-orders.css"
+          asp-append-version="true" />
+}
+
+<div class="po-page">
+
+    <!-- Page Header -->
+    <header class="d-flex flex-wrap
+        align-items-center
+        justify-content-between
+        gap-3 mb-3 animate-fade">
+
         <div>
-            <p class="table-toolbar-title">Purchase Orders</p>
-            <p class="table-toolbar-sub">@Model.TotalItems orders</p>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb small mb-2">
+                    <li class="breadcrumb-item">
+                        Onboarding
+                    </li>
+
+                    <li class="breadcrumb-item active"
+                        aria-current="page">
+                        Purchase Orders
+                    </li>
+                </ol>
+            </nav>
+
+            <h1 class="po-page-title mb-1">
+                Purchase Orders
+            </h1>
+
+            <p class="text-secondary small mb-0">
+                Order assets from vendors before goods are received.
+            </p>
         </div>
-        <div class="table-toolbar-controls">
-            <form method="get" style="display:flex; align-items:center; gap:8px;">
-                <select name="status" class="toolbar-select" style="width:auto;" onchange="this.form.submit()">
+
+        @if (canCreate)
+        {
+            <a asp-page="/Onboarding/PurchaseOrders/Create"
+               class="btn btn-primary btn-vibrant
+                d-inline-flex align-items-center
+                gap-2 hover-button hover-press">
+
+                <svg width="16" height="16"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2"
+                     stroke-linecap="round"
+                     aria-hidden="true">
+
+                    <path d="M12 5v14M5 12h14" />
+                </svg>
+
+                New Purchase Order
+            </a>
+        }
+
+    </header>
+
+    <!-- Navigation Tabs -->
+    <div class="mb-3 animate-fade">
+        <partial name="_Tabs" />
+    </div>
+
+    <!-- Messages -->
+    <partial name="_Messages" />
+
+    <!-- Purchase Orders Card -->
+    <section class="card po-card animate-up">
+
+        <!-- Table Toolbar -->
+        <div class="card-header bg-white
+            d-flex flex-wrap
+            justify-content-between
+            align-items-center
+            gap-3 p-3">
+
+            <!-- Table Heading -->
+            <div class="po-toolbar-heading">
+
+                <div class="d-flex align-items-center gap-2 mb-1">
+
+                    <h2 class="po-card-title mb-0">
+                        Purchase Orders
+                    </h2>
+
+                    <span class="badge rounded-pill po-count">
+                        @Model.TotalItems.ToString("N0")
+                    </span>
+
+                </div>
+
+                <p class="small text-secondary mb-0">
+                    Manage and track vendor purchase orders.
+                </p>
+
+            </div>
+
+            <!-- Search and Filter -->
+            <form method="get"
+                  class="d-flex flex-wrap
+                align-items-center gap-2 po-search-form">
+
+                <input type="hidden"
+                       name="pageNumber"
+                       value="1" />
+
+                <input type="hidden"
+                       name="pageSize"
+                       value="@Model.PageSize" />
+
+                <!-- Status Filter -->
+                <select name="status"
+                        class="form-select po-status-filter"
+                        aria-label="Filter by status"
+                        onchange="this.form.submit()">
+
                     <option value="">All statuses</option>
+
                     @foreach (var s in statuses)
                     {
-                        <option value="@s" selected="@(Model.Status == s)">@OnboardingUi.StatusText(s)</option>
+                        <option value="@s"
+                                selected="@(Model.Status == s)">
+
+                            @OnboardingUi.StatusText(s)
+
+                        </option>
                     }
+
                 </select>
-                <div class="toolbar-search">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                    <input type="text" name="searchTerm" value="@Model.SearchTerm" placeholder="PO number or vendor…" style="width:190px;" />
+
+                <!-- Search Input -->
+                <div class="input-group po-search-group">
+
+                    <span class="input-group-text bg-white">
+
+                        <svg width="15" height="15"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2"
+                             stroke-linecap="round"
+                             aria-hidden="true">
+
+                            <circle cx="11" cy="11" r="8" />
+                            <path d="m21 21-4.35-4.35" />
+
+                        </svg>
+
+                    </span>
+
+                    <input type="search"
+                           name="searchTerm"
+                           class="form-control"
+                           value="@Model.SearchTerm"
+                           placeholder="PO number or vendor..."
+                           aria-label="Search purchase orders" />
+
                 </div>
-                @if (!string.IsNullOrEmpty(Model.SearchTerm) || !string.IsNullOrEmpty(Model.Status))
+
+                <!-- Search Button -->
+                <button type="submit"
+                        class="btn btn-primary
+                    hover-button hover-press">
+
+                    Search
+
+                </button>
+
+                <!-- Clear Filter -->
+                @if (!string.IsNullOrEmpty(Model.SearchTerm)
+                    || !string.IsNullOrEmpty(Model.Status))
                 {
-                    <a asp-page="Index" class="toolbar-btn" style="color:#DC2626; border-color:#FCA5A5;">Clear</a>
+                    <a asp-page="Index"
+                       asp-route-pageSize="@Model.PageSize"
+                       class="btn btn-outline-secondary
+                        d-inline-flex align-items-center gap-2">
+
+                        <svg width="13" height="13"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2"
+                             stroke-linecap="round"
+                             aria-hidden="true">
+
+                            <path d="m18 6-12 12M6 6l12 12" />
+
+                        </svg>
+
+                        Clear
+
+                    </a>
                 }
+
             </form>
+
         </div>
-    </div>
 
-    <div style="overflow-x:auto;">
-        <table class="modern-table">
-            <thead>
-                <tr>
-                    <th>PO Number</th>
-                    <th>Vendor</th>
-                    <th>Order Date</th>
-                    <th>Lines</th>
-                    <th class="text-right">Total</th>
-                    <th>Status</th>
-                    <th class="text-right">Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                @if (Model.Orders.Count == 0)
-                {
-                    <tr><td colspan="7"><div class="empty-state"><p>No purchase orders found.</p></div></td></tr>
-                }
-                @foreach (var order in Model.Orders)
-                {
+        <!-- Purchase Orders Table -->
+        <div class="po-table-wrapper">
+
+            <table class="table table-hover
+                align-middle mb-0 po-table">
+
+                <thead class="table-light">
+
                     <tr>
-                        <td><span class="cell-mono">@order.PoNumber</span></td>
-                        <td><div class="cell-name">@order.VendorName</div></td>
-                        <td><span class="cell-text">@order.OrderDate.ToString("dd MMM yyyy")</span></td>
-                        <td><span class="cell-text">@order.LineCount</span></td>
-                        <td class="text-right"><span class="cell-text">@order.Currency @order.TotalAmount.ToString("N2")</span></td>
-                        <td>
-                            <span class="status-badge @OnboardingUi.StatusClass(order.Status)"><span class="dot"></span>@OnboardingUi.StatusText(order.Status)</span>
-                        </td>
-                        <td class="text-right">
-                            <a asp-page="Details" asp-route-id="@order.Id" class="toolbar-btn">Details</a>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
+                        <th scope="col">PO Number</th>
 
-    <partial name="_Pager" model="@((Model.PageNumber, Model.TotalPages, Model.TotalItems, "purchase orders",
-        (Func<int, string>)(p => Url.Page("Index", new { pageNumber = p, pageSize = Model.PageSize, searchTerm = Model.SearchTerm, status = Model.Status })!)))" />
+                        <th scope="col">Vendor</th>
+
+                        <th scope="col">Order Date</th>
+
+                        <th scope="col" class="text-center">
+                            Lines
+                        </th>
+
+                        <th scope="col" class="text-end">
+                            Total
+                        </th>
+
+                        <th scope="col">Status</th>
+
+                        <th scope="col" class="text-end">
+                            Actions
+                        </th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @if (Model.Orders.Count == 0)
+                    {
+                        <tr>
+
+                            <td colspan="7">
+
+                                <div class="text-center py-5">
+
+                                    <div class="po-empty-icon
+                                        d-inline-flex
+                                        align-items-center
+                                        justify-content-center
+                                        rounded-3 mb-3">
+
+                                        <svg width="26" height="26"
+                                             viewBox="0 0 24 24"
+                                             fill="none"
+                                             stroke="currentColor"
+                                             stroke-width="1.6"
+                                             stroke-linecap="round"
+                                             stroke-linejoin="round"
+                                             aria-hidden="true">
+
+                                            <rect x="5" y="4"
+                                                  width="14"
+                                                  height="18" rx="2" />
+
+                                            <path d="M9 4V2h6v2
+                                            M9 10h6
+                                            M9 14h6
+                                            M9 18h4" />
+
+                                        </svg>
+
+                                    </div>
+
+                                    <h6 class="fw-semibold mb-2">
+                                        No purchase orders found
+                                    </h6>
+
+                                    <p class="text-secondary small mb-0">
+                                        No records matched your current
+                                        search or filter.
+                                    </p>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+                    }
+
+                    @foreach (var order in Model.Orders)
+                    {
+                        <tr>
+
+                            <!-- PO Number -->
+                            <td data-label="PO Number">
+
+                                <span class="po-number
+                                    font-monospace
+                                    rounded-2"
+                                      title="@order.PoNumber">
+
+                                    @order.PoNumber
+
+                                </span>
+
+                            </td>
+
+                            <!-- Vendor -->
+                            <td data-label="Vendor">
+
+                                <span class="d-block fw-semibold
+                                    text-truncate po-vendor"
+                                      title="@order.VendorName">
+
+                                    @order.VendorName
+
+                                </span>
+
+                            </td>
+
+                            <!-- Order Date -->
+                            <td data-label="Order Date">
+
+                                <span class="po-date">
+
+                                    @order.OrderDate.ToString("dd MMM yyyy")
+
+                                </span>
+
+                            </td>
+
+                            <!-- Lines -->
+                            <td data-label="Lines"
+                                class="text-center">
+
+                                <span class="badge
+                                    po-line-count
+                                    rounded-2">
+
+                                    @order.LineCount
+
+                                </span>
+
+                            </td>
+
+                            <!-- Total Amount -->
+                            <td data-label="Total"
+                                class="text-end">
+
+                                <div class="po-total">
+
+                                    <div class="fw-semibold po-amount">
+
+                                        @order.TotalAmount.ToString("N2")
+
+                                    </div>
+
+                                    <span class="small text-secondary">
+
+                                        @order.Currency
+
+                                    </span>
+
+                                </div>
+
+                            </td>
+
+                            <!-- Status -->
+                            <td data-label="Status">
+
+                                <span class="badge rounded-pill
+                                    po-status
+                                    @StatusStyle(order.Status)">
+
+                                    <span class="po-status-dot"
+                                          aria-hidden="true"></span>
+
+                                    <span class="po-status-text">
+                                        @OnboardingUi.StatusText(order.Status)
+                                    </span>
+
+                                </span>
+
+                            </td>
+
+                            <!-- Actions -->
+                            <td data-label="Actions"
+                                class="text-end">
+
+                                <a asp-page="Details"
+                                   asp-route-id="@order.Id"
+                                   class="btn btn-sm
+                                    po-details-btn
+                                    d-inline-flex
+                                    align-items-center
+                                    justify-content-center
+                                    gap-2 hover-press">
+
+                                    <svg width="15" height="15"
+                                         viewBox="0 0 24 24"
+                                         fill="none"
+                                         stroke="currentColor"
+                                         stroke-width="1.8"
+                                         stroke-linecap="round"
+                                         stroke-linejoin="round"
+                                         aria-hidden="true">
+
+                                        <path d="M2 12s4-7 10-7
+                                        10 7 10 7
+                                        -4 7-10 7
+                                        -10-7-10-7Z" />
+
+                                        <circle cx="12" cy="12" r="3" />
+
+                                    </svg>
+
+                                    <span>Details</span>
+
+                                    <svg width="11" height="11"
+                                         viewBox="0 0 24 24"
+                                         fill="none"
+                                         stroke="currentColor"
+                                         stroke-width="2"
+                                         stroke-linecap="round"
+                                         stroke-linejoin="round"
+                                         class="po-action-arrow"
+                                         aria-hidden="true">
+
+                                        <path d="m9 18 6-6-6-6" />
+
+                                    </svg>
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- Pagination -->
+        <div class="card-footer bg-white p-0">
+
+            <partial name="_Pager"
+                     model="@((Model.PageNumber,
+                               Model.TotalPages,
+                               Model.TotalItems,
+                               "purchase orders",
+                               (Func<int, string>)(p =>
+                                   Url.Page("Index", new
+                                   {
+                                       pageNumber = p,
+                                       pageSize = Model.PageSize,
+                                       searchTerm = Model.SearchTerm,
+                                       status = Model.Status
+                                   })!)))" />
+
+        </div>
+
+    </section>
+
 </div>

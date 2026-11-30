@@ -1,0 +1,361 @@
+﻿
+/* ==================================================
+   GLOBAL ANIMATION SYSTEM
+   Asset Management System
+================================================== */
+
+:root {
+    --motion-fast: 150ms;
+    --motion-normal: 250ms;
+    --motion-slow: 400ms;
+    --motion-chart: 650ms;
+    --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --motion-primary: #0b5ed7;
+    --motion-border: #9bbce7;
+    --motion-background: #f5f9ff;
+}
+
+
+/* ==================================================
+   01. KEYFRAMES
+================================================== */
+
+@keyframes app-fade-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes app-fade-up {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes app-scale-in {
+    from {
+        opacity: 0;
+        transform: scale(0.96);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes app-grow-x {
+    from {
+        transform: scaleX(0);
+    }
+
+    to {
+        transform: scaleX(1);
+    }
+}
+
+@keyframes app-grow-y {
+    from {
+        transform: scaleY(0);
+    }
+
+    to {
+        transform: scaleY(1);
+    }
+}
+
+
+/* ==================================================
+   02. ENTRANCE ANIMATIONS
+================================================== */
+
+.animate-fade {
+    animation: app-fade-in var(--motion-normal) var(--motion-ease) backwards;
+}
+
+.animate-up {
+    animation: app-fade-up var(--motion-slow) var(--motion-ease) backwards;
+}
+
+.animate-scale {
+    animation: app-scale-in var(--motion-normal) var(--motion-ease) backwards;
+}
+
+
+/* ==================================================
+   03. ANIMATION DELAYS
+================================================== */
+
+.delay-1 {
+    animation-delay: 50ms;
+}
+
+.delay-2 {
+    animation-delay: 100ms;
+}
+
+.delay-3 {
+    animation-delay: 150ms;
+}
+
+.delay-4 {
+    animation-delay: 200ms;
+}
+
+.delay-5 {
+    animation-delay: 250ms;
+}
+
+
+/* ==================================================
+   04. CARD HOVER TRANSITIONS
+================================================== */
+
+.hover-card,
+.hover-border,
+.hover-soft,
+.hover-lift,
+.hover-scale {
+    transition: background-color var(--motion-normal) ease, border-color var(--motion-normal) ease, box-shadow var(--motion-normal) ease, transform var(--motion-normal) var(--motion-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+    /* Professional enterprise hover */
+
+    .hover-card:hover {
+        background-color: var(--motion-background);
+        border-color: var(--motion-border);
+        box-shadow: 0 2px 8px rgba(11, 94, 215, 0.04);
+    }
+
+    /* Border highlight */
+
+    .hover-border:hover {
+        border-color: var(--motion-border);
+        box-shadow: 0 0 0 2px rgba(11, 94, 215, 0.04);
+    }
+
+    /* Soft background */
+
+    .hover-soft:hover {
+        background-color: var(--motion-background);
+    }
+
+    /* Optional card lift */
+
+    .hover-lift:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    /* Optional card scale */
+
+    .hover-scale:hover {
+        transform: scale(1.02);
+    }
+}
+
+
+/* ==================================================
+   05. ANIMATED ACCENT LINE
+================================================== */
+
+.hover-accent {
+    position: relative;
+    overflow: hidden;
+}
+
+    .hover-accent::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 3px;
+        background-color: var(--motion-primary);
+        transform: scaleY(0);
+        transform-origin: center;
+        transition: transform var(--motion-normal) var(--motion-ease);
+        pointer-events: none;
+    }
+
+@media (hover: hover) and (pointer: fine) {
+
+    .hover-accent:hover::before {
+        transform: scaleY(1);
+    }
+}
+
+.hover-accent:focus-visible::before {
+    transform: scaleY(1);
+}
+
+
+/* ==================================================
+   06. ARROW MOVEMENT
+================================================== */
+
+.hover-arrow .motion-arrow {
+    transition: color var(--motion-fast) ease, transform var(--motion-fast) var(--motion-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+    .hover-arrow:hover .motion-arrow {
+        color: var(--motion-primary);
+        transform: translateX(4px);
+    }
+}
+
+.hover-arrow:focus-visible .motion-arrow {
+    color: var(--motion-primary);
+    transform: translateX(4px);
+}
+
+
+/* ==================================================
+   07. BUTTON INTERACTION
+================================================== */
+
+.hover-button {
+    transition: background-color var(--motion-fast) ease, border-color var(--motion-fast) ease, color var(--motion-fast) ease, box-shadow var(--motion-fast) ease, transform var(--motion-fast) ease;
+}
+
+    .hover-button:active {
+        transform: scale(0.97);
+    }
+
+
+/* ==================================================
+   08. TABLE ROW HOVER
+================================================== */
+
+.hover-table tbody td {
+    transition: background-color var(--motion-fast) ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+    .hover-table tbody tr:hover > td {
+        background-color: #f0f6ff;
+    }
+}
+
+.hover-table tbody tr:focus-within > td {
+    background-color: #f0f6ff;
+}
+
+
+/* ==================================================
+   09. CHART ANIMATIONS
+================================================== */
+
+.animate-bar-x {
+    transform-origin: left center;
+    animation: app-grow-x var(--motion-chart) var(--motion-ease) backwards;
+}
+
+.animate-bar-y {
+    transform-origin: center bottom;
+    animation: app-grow-y var(--motion-chart) var(--motion-ease) backwards;
+}
+
+
+/* ==================================================
+   10. INPUT FOCUS
+================================================== */
+
+.animate-input {
+    transition: border-color var(--motion-fast) ease, box-shadow var(--motion-fast) ease;
+}
+
+    .animate-input:focus {
+        border-color: #86b7fe;
+        box-shadow: 0 0 0 3px rgba(11, 94, 215, 0.08);
+    }
+
+
+/* ==================================================
+   11. LINK ANIMATION
+================================================== */
+
+.animate-link {
+    transition: color var(--motion-fast) ease;
+}
+
+    .animate-link i {
+        transition: transform var(--motion-fast) ease;
+    }
+
+@media (hover: hover) and (pointer: fine) {
+
+    .animate-link:hover i {
+        transform: translateX(3px);
+    }
+}
+
+
+/* ==================================================
+   12. CLICKABLE CARD PRESS
+================================================== */
+
+.hover-press {
+    transition: background-color var(--motion-fast) ease, border-color var(--motion-fast) ease, box-shadow var(--motion-fast) ease, transform var(--motion-fast) ease;
+}
+
+    .hover-press:active {
+        transform: scale(0.99);
+    }
+
+
+/* ==================================================
+   13. REDUCED MOTION ACCESSIBILITY
+================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .animate-fade,
+    .animate-up,
+    .animate-scale,
+    .animate-bar-x,
+    .animate-bar-y {
+        animation: none !important;
+    }
+
+    .hover-card,
+    .hover-border,
+    .hover-soft,
+    .hover-lift,
+    .hover-scale,
+    .hover-press,
+    .hover-button,
+    .hover-accent::before,
+    .hover-arrow .motion-arrow,
+    .hover-table tbody td,
+    .animate-input,
+    .animate-link,
+    .animate-link i {
+        transition: none !important;
+    }
+
+        .hover-lift:hover,
+        .hover-scale:hover,
+        .hover-press:active,
+        .hover-button:active,
+        .hover-arrow:hover .motion-arrow,
+        .hover-arrow:focus-visible .motion-arrow,
+        .animate-link:hover i {
+            transform: none !important;
+        }
+}

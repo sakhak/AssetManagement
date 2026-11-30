@@ -1,6 +1,7 @@
 using AssetManagement.Application;
 using AssetManagement.Infrastructure;
 using AssetManagement.Web.Extensions;
+using Microsoft.AspNetCore.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 

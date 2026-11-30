@@ -1,0 +1,639 @@
+﻿
+/* ========================================
+   Maintenance Scheduler
+   ======================================== */
+
+.maintenance-page {
+    --maintenance-primary: #0D6EFD;
+    --maintenance-heading: #0F172A;
+    --maintenance-text: #334155;
+    --maintenance-muted: #64748B;
+    --maintenance-border: #E2E8F0;
+    --maintenance-input-border: #D5DFED;
+    width: 100%;
+    min-width: 0;
+    font-family: Inter, system-ui, sans-serif;
+    font-size: 13px;
+    color: var(--maintenance-text);
+}
+
+
+    /* ========================================
+   Maintenance Tabs
+   ======================================== */
+
+    .maintenance-page .maintenance-tabs {
+        min-width: 0;
+    }
+
+
+    /* ========================================
+   KPI Cards
+   ======================================== */
+
+    .maintenance-page .maintenance-stat-card {
+        background: #FFFFFF;
+        border: 1px solid var(--maintenance-border);
+        border-radius: 12px;
+    }
+
+        .maintenance-page .maintenance-stat-card .card-body {
+            padding: 18px 20px;
+        }
+
+    .maintenance-page .maintenance-stat-label {
+        margin-bottom: 6px;
+        color: var(--maintenance-muted);
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    .maintenance-page .maintenance-stat-value {
+        color: var(--maintenance-heading);
+        font-size: 28px;
+        font-weight: 600;
+        line-height: 1.2;
+        letter-spacing: -0.6px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .maintenance-page .maintenance-stat-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        flex-shrink: 0;
+        border-radius: 10px;
+        font-size: 18px;
+    }
+
+    .maintenance-page .icon-danger {
+        background-color: #FEF2F2;
+        color: #DC2626;
+    }
+
+    .maintenance-page .icon-warning {
+        background-color: #FFF7E6;
+        color: #B45309;
+    }
+
+    .maintenance-page .icon-primary {
+        background-color: #EDF4FF;
+        color: #0D6EFD;
+    }
+
+
+    /* ========================================
+   Table Card
+   ======================================== */
+
+    .maintenance-page .maintenance-table-card {
+        width: 100%;
+        min-width: 0;
+        background: #FFFFFF;
+        border: 1px solid var(--maintenance-border);
+        border-radius: 12px;
+        overflow: visible;
+    }
+
+
+    /* ========================================
+   Table Toolbar
+   ======================================== */
+
+    .maintenance-page .maintenance-toolbar {
+        padding: 18px 20px;
+    }
+
+    .maintenance-page .maintenance-toolbar-heading {
+        min-width: 0;
+    }
+
+    .maintenance-page .maintenance-table-title {
+        color: var(--maintenance-heading);
+        font-size: 18px;
+        font-weight: 600;
+        line-height: 1.4;
+    }
+
+    .maintenance-page .maintenance-table-subtitle {
+        color: var(--maintenance-muted);
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    .maintenance-page .maintenance-filter-form {
+        min-width: 0;
+        max-width: 100%;
+        justify-content: flex-end;
+    }
+
+
+        /* ========================================
+   Filter Controls
+   ======================================== */
+
+        .maintenance-page .maintenance-filter-form .form-control,
+        .maintenance-page .maintenance-filter-form .form-select {
+            height: 44px;
+            min-width: 0;
+            border: 1px solid var(--maintenance-input-border);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 13px;
+            color: var(--maintenance-text);
+            transition: border-color 180ms ease, box-shadow 180ms ease;
+        }
+
+    .maintenance-page .maintenance-filter-input {
+        width: 140px;
+        max-width: 100%;
+    }
+
+    .maintenance-page .maintenance-period-select {
+        width: 210px;
+        max-width: 100%;
+    }
+
+    .maintenance-page .maintenance-filter-input::placeholder {
+        color: #94A3B8;
+    }
+
+    .maintenance-page .maintenance-filter-form .form-control:focus,
+    .maintenance-page .maintenance-filter-form .form-select:focus {
+        border-color: var(--maintenance-primary);
+        box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.08);
+    }
+
+    .maintenance-page .maintenance-filter-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 44px;
+        padding: 0 16px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 500;
+        white-space: nowrap;
+    }
+
+
+    /* ========================================
+   Table Container
+   ======================================== */
+
+    .maintenance-page .maintenance-table-wrap {
+        width: 100%;
+        min-width: 0;
+        container-name: maintenance-table;
+        container-type: inline-size;
+    }
+
+    .maintenance-page .maintenance-table {
+        --bs-table-hover-bg: #F8FAFC;
+        --bs-table-border-color: #E2E8F0;
+        width: 100%;
+        min-width: 0;
+        table-layout: auto;
+        border-collapse: collapse;
+        margin-bottom: 0;
+    }
+
+
+        /* ========================================
+   Table Header
+   Single-line headers
+   ======================================== */
+
+        .maintenance-page .maintenance-table thead th {
+            background-color: #F8FAFC;
+            color: var(--maintenance-text);
+            padding: 14px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            line-height: 1.5;
+            vertical-align: middle;
+            white-space: nowrap;
+            word-break: normal;
+            overflow-wrap: normal;
+            border-top: 1px solid var(--maintenance-border);
+            border-bottom: 1px solid var(--maintenance-border);
+        }
+
+
+        /* ========================================
+   Table Body
+   ======================================== */
+
+        .maintenance-page .maintenance-table tbody td {
+            padding: 15px 12px;
+            color: var(--maintenance-text);
+            font-size: 13px;
+            font-weight: 400;
+            line-height: 1.5;
+            vertical-align: middle;
+            border-bottom: 1px solid var(--maintenance-border);
+        }
+
+        .maintenance-page .maintenance-table tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+
+        /* ========================================
+   Flexible Column Sizing
+   ======================================== */
+
+        .maintenance-page .maintenance-table th:nth-child(1),
+        .maintenance-page .maintenance-table th:nth-child(2),
+        .maintenance-page .maintenance-table th:nth-child(3) {
+            width: 18%;
+        }
+
+        .maintenance-page .maintenance-table th:nth-child(4),
+        .maintenance-page .maintenance-table th:nth-child(5),
+        .maintenance-page .maintenance-table th:nth-child(6),
+        .maintenance-page .maintenance-table th:nth-child(7),
+        .maintenance-page .maintenance-table th:nth-child(8) {
+            width: 1%;
+        }
+
+        .maintenance-page .maintenance-table td:nth-child(4),
+        .maintenance-page .maintenance-table td:nth-child(5),
+        .maintenance-page .maintenance-table td:nth-child(6),
+        .maintenance-page .maintenance-table td:nth-child(7),
+        .maintenance-page .maintenance-table td:nth-child(8) {
+            white-space: nowrap;
+        }
+
+
+    /* ========================================
+   Asset Information
+   ======================================== */
+
+    .maintenance-page .maintenance-asset {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        min-width: 0;
+    }
+
+    .maintenance-page .maintenance-asset-name {
+        color: var(--maintenance-heading);
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .maintenance-page .maintenance-asset-number {
+        color: var(--maintenance-muted);
+        font-size: 11px;
+        font-weight: 400;
+        font-variant-numeric: tabular-nums;
+    }
+
+
+    /* ========================================
+   Text Truncation
+   ======================================== */
+
+    .maintenance-page .maintenance-truncate {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        max-width: 180px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .maintenance-page .maintenance-nowrap {
+        white-space: nowrap;
+    }
+
+
+    /* ========================================
+   Maintenance Dates
+   ======================================== */
+
+    .maintenance-page .maintenance-due-date {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+    }
+
+    .maintenance-page .maintenance-date {
+        color: var(--maintenance-text);
+        font-size: 12px;
+        font-weight: 500;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .maintenance-page .maintenance-due-text {
+        font-size: 11px;
+        font-weight: 500;
+        line-height: 1.4;
+        white-space: nowrap;
+    }
+
+
+    /* ========================================
+   Maintenance State Badge
+   Existing MaintenanceUi colors
+   ======================================== */
+
+    .maintenance-page .maintenance-state-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 10px;
+        border-radius: 50px;
+        font-size: 11px;
+        font-weight: 500;
+        line-height: 1.3;
+        white-space: nowrap;
+    }
+
+        .maintenance-page .maintenance-state-badge .dot {
+            width: 6px;
+            height: 6px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            background-color: currentColor;
+        }
+
+
+    /* ========================================
+   Action Button
+   ======================================== */
+
+    .maintenance-page .maintenance-action-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        padding: 0;
+        background-color: #FFFFFF;
+        border: 1px solid var(--maintenance-border);
+        border-radius: 8px;
+        color: var(--maintenance-muted);
+        font-size: 14px;
+        transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+    }
+
+        .maintenance-page .maintenance-action-btn:hover,
+        .maintenance-page .maintenance-action-btn.show {
+            background-color: #EDF4FF;
+            border-color: #BFDBFE;
+            color: var(--maintenance-primary);
+        }
+
+
+    /* ========================================
+   Action Dropdown
+   ======================================== */
+
+    .maintenance-page .maintenance-action-menu {
+        min-width: 170px;
+        padding: 5px;
+        border: 1px solid var(--maintenance-border);
+        border-radius: 10px;
+        box-shadow: 0 6px 20px rgba(15, 23, 42, 0.07);
+        font-size: 13px;
+    }
+
+        .maintenance-page .maintenance-action-menu .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            border-radius: 6px;
+            color: var(--maintenance-text);
+            font-size: 13px;
+            font-weight: 500;
+            transition: background-color 180ms ease, color 180ms ease;
+        }
+
+            .maintenance-page .maintenance-action-menu .dropdown-item i {
+                width: 16px;
+                text-align: center;
+                color: var(--maintenance-muted);
+            }
+
+            .maintenance-page .maintenance-action-menu .dropdown-item:hover,
+            .maintenance-page .maintenance-action-menu .dropdown-item:focus {
+                background-color: #EDF4FF;
+                color: var(--maintenance-primary);
+            }
+
+                .maintenance-page .maintenance-action-menu .dropdown-item:hover i {
+                    color: var(--maintenance-primary);
+                }
+
+        .maintenance-page .maintenance-action-menu .dropdown-divider {
+            margin: 4px 0;
+            border-color: var(--maintenance-border);
+        }
+
+
+    /* ========================================
+   Empty State
+   ======================================== */
+
+    .maintenance-page .maintenance-empty-state {
+        color: var(--maintenance-muted);
+    }
+
+        .maintenance-page .maintenance-empty-state > i {
+            color: #94A3B8;
+            font-size: 30px;
+        }
+
+        .maintenance-page .maintenance-empty-state h6 {
+            color: var(--maintenance-heading);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .maintenance-page .maintenance-empty-state p {
+            font-size: 13px;
+        }
+
+
+    /* ========================================
+   Table Footer
+   ======================================== */
+
+    .maintenance-page .maintenance-table-footer {
+        padding: 14px 20px;
+        border-top: 1px solid var(--maintenance-border);
+        border-radius: 0 0 12px 12px;
+        color: var(--maintenance-muted);
+        font-size: 12px;
+    }
+
+        .maintenance-page .maintenance-table-footer strong {
+            color: var(--maintenance-text);
+            font-weight: 600;
+        }
+
+
+/* ========================================
+   Compact Desktop Table
+   ======================================== */
+
+@container maintenance-table (max-width: 1250px) {
+
+    .maintenance-page .maintenance-table thead th {
+        padding: 12px 8px;
+        font-size: 11px;
+    }
+
+    .maintenance-page .maintenance-table tbody td {
+        padding: 13px 8px;
+        font-size: 12px;
+    }
+
+    .maintenance-page .maintenance-asset-name {
+        font-size: 12px;
+    }
+
+    .maintenance-page .maintenance-date {
+        font-size: 11px;
+    }
+
+    .maintenance-page .maintenance-state-badge {
+        padding: 5px 8px;
+        font-size: 10px;
+    }
+
+    .maintenance-page .maintenance-truncate {
+        max-width: 125px;
+    }
+}
+
+
+/* ========================================
+   Responsive Stacked Records
+   Avoid horizontal scrolling
+   ======================================== */
+
+@container maintenance-table (max-width: 1000px) {
+
+    .maintenance-page .maintenance-table,
+    .maintenance-page .maintenance-table tbody {
+        display: block;
+        width: 100%;
+    }
+
+        .maintenance-page .maintenance-table thead {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+        }
+
+        .maintenance-page .maintenance-table tbody tr {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            padding: 18px;
+            border-top: 1px solid var(--maintenance-border);
+        }
+
+        .maintenance-page .maintenance-table tbody td {
+            display: block;
+            width: 100%;
+            min-width: 0;
+            padding: 0;
+            border: 0;
+            white-space: normal;
+            text-align: left !important;
+        }
+
+            .maintenance-page .maintenance-table tbody td[data-label]::before {
+                content: attr(data-label);
+                display: block;
+                margin-bottom: 5px;
+                color: var(--maintenance-muted);
+                font-size: 11px;
+                font-weight: 600;
+            }
+
+    .maintenance-page .maintenance-truncate {
+        max-width: 100%;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .maintenance-page .maintenance-due-text,
+    .maintenance-page .maintenance-state-badge {
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .maintenance-page .maintenance-empty-row td {
+        grid-column: 1 / -1;
+        text-align: center !important;
+    }
+}
+
+
+/* ========================================
+   Mobile Toolbar
+   ======================================== */
+
+@media (max-width: 767.98px) {
+
+    .maintenance-page .maintenance-toolbar {
+        padding: 16px;
+    }
+
+    .maintenance-page .maintenance-filter-form {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .maintenance-page .maintenance-filter-input,
+    .maintenance-page .maintenance-period-select {
+        flex: 1 1 160px;
+        width: auto;
+    }
+
+    .maintenance-page .maintenance-stat-card .card-body {
+        padding: 16px;
+    }
+
+    .maintenance-page .maintenance-stat-value {
+        font-size: 26px;
+    }
+
+    .maintenance-page .maintenance-table-footer {
+        padding: 14px 16px;
+    }
+}
+
+@container maintenance-table (max-width: 420px) {
+
+    .maintenance-page .maintenance-table tbody tr {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+
+/* ========================================
+   Reduced Motion
+   ======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .maintenance-page .maintenance-filter-form .form-control,
+    .maintenance-page .maintenance-filter-form .form-select,
+    .maintenance-page .maintenance-action-btn,
+    .maintenance-page .maintenance-action-menu .dropdown-item {
+        transition: none;
+    }
+}

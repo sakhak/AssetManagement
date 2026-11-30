@@ -1,90 +1,583 @@
 @page
 @model AssetManagement.Web.Pages.Maintenance.IndexModel
 @using AssetManagement.Web.Models
+
 @{
     Layout = "Shared/_Layout";
+
     ViewData["Title"] = "Maintenance";
     ViewData["Tab"] = "due";
-    var heading = new HeadingModel { Crumb = "Asset Operations", Title = "Maintenance Scheduler", Subtitle = "Planned maintenance that is overdue or coming up, and the work done on assets." };
-    if (Model.CanComplete) heading.Actions.Add(new HeadingAction("Record Work", "/Maintenance/Records/Record"));
-    if (Model.CanManage) heading.Actions.Add(new HeadingAction("New Schedule", "/Maintenance/Schedules/Create", null, true));
+
+    var heading = new HeadingModel
+    {
+        Crumb = "Asset Operations",
+        Title = "Maintenance Scheduler",
+        Subtitle = "Planned maintenance that is overdue or coming up, and the work done on assets."
+    };
+
+    if (Model.CanComplete)
+    {
+        heading.Actions.Add(
+            new HeadingAction(
+                "Record Work",
+                "/Maintenance/Records/Record"
+            )
+        );
+    }
+
+    if (Model.CanManage)
+    {
+        heading.Actions.Add(
+            new HeadingAction(
+                "New Schedule",
+                "/Maintenance/Schedules/Create",
+                null,
+                true
+            )
+        );
+    }
+
+    var hasFilter =
+        !string.IsNullOrEmpty(Model.Department) ||
+        !string.IsNullOrEmpty(Model.Location) ||
+        Model.WithinDays.HasValue;
 }
 
-<partial name="_Heading" model="heading" />
-<partial name="_Tabs" />
-<partial name="_Messages" />
+<link rel="stylesheet"
+      href="~/css/maintenance/index.css"
+      asp-append-version="true" />
 
-<div class="stat-cards-grid" style="grid-template-columns:repeat(3,1fr);">
-    <div class="stat-card"><div class="stat-value red">@Model.OverdueCount</div><div class="stat-label">Overdue</div></div>
-    <div class="stat-card"><div class="stat-value">@Model.DueSoonCount</div><div class="stat-label">Due soon</div></div>
-    <div class="stat-card"><div class="stat-value">@Model.Due.Count</div><div class="stat-label">Shown</div></div>
-</div>
+<div class="maintenance-page animate-fade">
 
-<div class="table-card">
-    <div class="table-toolbar">
-        <div>
-            <p class="table-toolbar-title">Due maintenance</p>
-            <p class="table-toolbar-sub">@(Model.WithinDays is { } d ? $"Everything due within {d} days" : "Overdue and inside the reminder window")</p>
+    <!-- Page Heading -->
+    <partial name="_Heading" model="heading" />
+
+    <!-- Maintenance Tabs -->
+    <div class="maintenance-tabs mb-3">
+        <partial name="_Tabs" />
+    </div>
+
+    <!-- Messages -->
+    <partial name="_Messages" />
+
+    <!-- KPI Cards -->
+    <div class="row g-3 mb-4">
+
+        <!-- Overdue -->
+        <div class="col-12 col-md-4">
+
+            <div class="card maintenance-stat-card
+                hover-border h-100">
+
+                <div class="card-body d-flex
+                    align-items-center
+                    justify-content-between gap-3">
+
+                    <div>
+
+                        <div class="maintenance-stat-label">
+                            Overdue
+                        </div>
+
+                        <div class="maintenance-stat-value
+                            text-danger">
+
+                            @Model.OverdueCount.ToString("N0")
+
+                        </div>
+
+                    </div>
+
+                    <div class="maintenance-stat-icon
+                        icon-danger">
+
+                        <i class="fa-regular fa-calendar-xmark"
+                           aria-hidden="true"></i>
+
+                    </div>
+
+                </div>
+
+            </div>
+
         </div>
-        <form method="get" class="table-toolbar-controls" style="display:flex; align-items:center; gap:8px;">
-            <input type="text" name="Department" value="@Model.Department" placeholder="Department" class="toolbar-select" style="width:140px;" />
-            <input type="text" name="Location" value="@Model.Location" placeholder="Location" class="toolbar-select" style="width:140px;" />
-            <select name="WithinDays" class="toolbar-select" style="width:auto;" onchange="this.form.submit()">
-                <option value="">Overdue and due soon</option>
-                <option value="30" selected="@(Model.WithinDays == 30)">Within 30 days</option>
-                <option value="90" selected="@(Model.WithinDays == 90)">Within 90 days</option>
-                <option value="365" selected="@(Model.WithinDays == 365)">Within a year</option>
-            </select>
-            <button type="submit" class="toolbar-btn">Filter</button>
-            @if (!string.IsNullOrEmpty(Model.Department) || !string.IsNullOrEmpty(Model.Location) || Model.WithinDays.HasValue)
-            {
-                <a asp-page="Index" class="toolbar-btn" style="color:#DC2626; border-color:#FCA5A5;">Clear</a>
-            }
-        </form>
+
+        <!-- Due Soon -->
+        <div class="col-12 col-md-4">
+
+            <div class="card maintenance-stat-card
+                hover-border h-100">
+
+                <div class="card-body d-flex
+                    align-items-center
+                    justify-content-between gap-3">
+
+                    <div>
+
+                        <div class="maintenance-stat-label">
+                            Due soon
+                        </div>
+
+                        <div class="maintenance-stat-value">
+
+                            @Model.DueSoonCount.ToString("N0")
+
+                        </div>
+
+                    </div>
+
+                    <div class="maintenance-stat-icon
+                        icon-warning">
+
+                        <i class="fa-regular fa-clock"
+                           aria-hidden="true"></i>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Shown -->
+        <div class="col-12 col-md-4">
+
+            <div class="card maintenance-stat-card
+                hover-border h-100">
+
+                <div class="card-body d-flex
+                    align-items-center
+                    justify-content-between gap-3">
+
+                    <div>
+
+                        <div class="maintenance-stat-label">
+                            Shown
+                        </div>
+
+                        <div class="maintenance-stat-value">
+
+                            @Model.Due.Count.ToString("N0")
+
+                        </div>
+
+                    </div>
+
+                    <div class="maintenance-stat-icon
+                        icon-primary">
+
+                        <i class="fa-solid fa-clipboard-list"
+                           aria-hidden="true"></i>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
     </div>
 
-    <div style="overflow-x:auto;">
-        <table class="modern-table">
-            <thead>
-                <tr>
-                    <th>Asset</th>
-                    <th>Work</th>
-                    <th>Location</th>
-                    <th>Every</th>
-                    <th>Next due</th>
-                    <th>State</th>
-                    <th>Last maintenance</th>
-                    <th class="text-right">Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                @if (Model.Due.Count == 0)
+    <!-- Due Maintenance Table -->
+    <div class="card maintenance-table-card">
+
+        <!-- Table Toolbar -->
+        <div class="card-body maintenance-toolbar
+            d-flex align-items-center
+            justify-content-between
+            flex-wrap gap-3">
+
+            <!-- Table Heading -->
+            <div class="maintenance-toolbar-heading">
+
+                <h2 class="maintenance-table-title mb-1">
+                    Due maintenance
+                </h2>
+
+                <p class="maintenance-table-subtitle mb-0">
+
+                    @(Model.WithinDays is { } d
+                        ? $"Everything due within {d} days"
+                        : "Overdue and inside the reminder window")
+
+                </p>
+
+            </div>
+
+            <!-- Filter Form -->
+            <form method="get"
+                  class="maintenance-filter-form
+                d-flex align-items-center
+                flex-wrap gap-2">
+
+                <!-- Department -->
+                <input type="text"
+                       name="Department"
+                       value="@Model.Department"
+                       class="form-control maintenance-filter-input"
+                       placeholder="Department"
+                       aria-label="Filter by department" />
+
+                <!-- Location -->
+                <input type="text"
+                       name="Location"
+                       value="@Model.Location"
+                       class="form-control maintenance-filter-input"
+                       placeholder="Location"
+                       aria-label="Filter by location" />
+
+                <!-- Due Period -->
+                <select name="WithinDays"
+                        class="form-select maintenance-period-select"
+                        aria-label="Maintenance due period"
+                        onchange="this.form.submit()">
+
+                    <option value="">
+                        Overdue and due soon
+                    </option>
+
+                    <option value="30"
+                            selected="@(Model.WithinDays == 30)">
+                        Within 30 days
+                    </option>
+
+                    <option value="90"
+                            selected="@(Model.WithinDays == 90)">
+                        Within 90 days
+                    </option>
+
+                    <option value="365"
+                            selected="@(Model.WithinDays == 365)">
+                        Within a year
+                    </option>
+
+                </select>
+
+                <!-- Filter Button -->
+                <button type="submit"
+                        class="btn btn-primary
+                    maintenance-filter-btn
+                    hover-button hover-press">
+
+                    <i class="fa-solid fa-filter me-1"
+                       aria-hidden="true"></i>
+
+                    Filter
+
+                </button>
+
+                <!-- Clear Filters -->
+                @if (hasFilter)
                 {
-                    <tr><td colspan="8"><div class="empty-state"><p>Nothing is due. Add schedules under the Schedules tab.</p></div></td></tr>
+                    <a asp-page="Index"
+                       class="btn btn-outline-secondary
+                        maintenance-filter-btn
+                        hover-button">
+
+                        <i class="fa-solid fa-xmark me-1"
+                           aria-hidden="true"></i>
+
+                        Clear
+
+                    </a>
                 }
-                @foreach (var s in Model.Due)
-                {
+
+            </form>
+
+        </div>
+
+        <!-- Table Container -->
+        <div class="maintenance-table-wrap">
+
+            <table class="table table-hover align-middle
+                mb-0 maintenance-table">
+
+                <thead>
+
                     <tr>
-                        <td><div class="cell-name">@s.AssetName</div><span class="cell-mono">@s.AssetNumber</span></td>
-                        <td><span class="cell-text">@s.Title</span></td>
-                        <td><span class="cell-text">@s.Location</span></td>
-                        <td><span class="cell-text">@s.IntervalMonths mo</span></td>
-                        <td><span class="cell-text">@s.NextDueDate.ToString("dd MMM yyyy")</span><div class="cell-text" style="font-size:11px;">@MaintenanceUi.DueText(s.DaysUntilDue)</div></td>
-                        <td><span class="status-badge @MaintenanceUi.StateClass(s.DueState)"><span class="dot"></span>@MaintenanceUi.StateText(s.DueState)</span></td>
-                        <td><span class="cell-text">@(s.LastMaintenanceDate?.ToString("dd MMM yyyy") ?? "-")</span></td>
-                        <td class="text-right">
-                            @if (Model.CanComplete)
-                            {
-                                <a asp-page="/Maintenance/Records/Record" asp-route-scheduleId="@s.Id" class="toolbar-btn">Record work</a>
-                            }
-                            @if (Model.CanManage)
-                            {
-                                <a asp-page="/Maintenance/Records/Create" asp-route-scheduleId="@s.Id" class="toolbar-btn">Plan</a>
-                            }
-                        </td>
+
+                        <th scope="col">Asset</th>
+
+                        <th scope="col">Work</th>
+
+                        <th scope="col">Location</th>
+
+                        <th scope="col">Every</th>
+
+                        <th scope="col">Next due</th>
+
+                        <th scope="col">State</th>
+
+                        <th scope="col">Last maintenance</th>
+
+                        <th scope="col" class="text-end">
+                            Actions
+                        </th>
+
                     </tr>
-                }
-            </tbody>
-        </table>
+
+                </thead>
+
+                <tbody>
+
+                    <!-- Empty State -->
+                    @if (Model.Due.Count == 0)
+                    {
+                        <tr class="maintenance-empty-row">
+
+                            <td colspan="8"
+                                class="text-center">
+
+                                <div class="maintenance-empty-state py-5">
+
+                                    <i class="fa-regular
+                                    fa-calendar-check
+                                    d-block mb-3"
+                                       aria-hidden="true"></i>
+
+                                    <h6 class="mb-1">
+                                        Nothing is due.
+                                    </h6>
+
+                                    <p class="text-secondary mb-0">
+                                        Add schedules under the Schedules tab.
+                                    </p>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+                    }
+
+                    <!-- Maintenance Records -->
+                    @foreach (var s in Model.Due)
+                    {
+                        <tr>
+
+                            <!-- Asset -->
+                            <td data-label="Asset">
+
+                                <div class="maintenance-asset">
+
+                                    <span class="maintenance-asset-name
+                                        maintenance-truncate"
+                                          title="@s.AssetName">
+
+                                        @s.AssetName
+
+                                    </span>
+
+                                    <span class="maintenance-asset-number
+                                        maintenance-truncate"
+                                          title="@s.AssetNumber">
+
+                                        @s.AssetNumber
+
+                                    </span>
+
+                                </div>
+
+                            </td>
+
+                            <!-- Work -->
+                            <td data-label="Work">
+
+                                <span class="maintenance-truncate"
+                                      title="@s.Title">
+
+                                    @s.Title
+
+                                </span>
+
+                            </td>
+
+                            <!-- Location -->
+                            <td data-label="Location">
+
+                                <span class="maintenance-truncate"
+                                      title="@s.Location">
+
+                                    @s.Location
+
+                                </span>
+
+                            </td>
+
+                            <!-- Interval -->
+                            <td data-label="Every">
+
+                                <span class="maintenance-nowrap">
+
+                                    @s.IntervalMonths mo
+
+                                </span>
+
+                            </td>
+
+                            <!-- Next Due Date -->
+                            <td data-label="Next due">
+
+                                <div class="maintenance-due-date">
+
+                                    <span class="maintenance-date">
+
+                                        @s.NextDueDate.ToString("dd MMM yyyy")
+
+                                    </span>
+
+                                    <span class="maintenance-due-text
+                                        @(s.DaysUntilDue < 0
+    ? "text-danger"
+    : "text-secondary")">
+
+                                        @MaintenanceUi.DueText(s.DaysUntilDue)
+
+                                    </span>
+
+                                </div>
+
+                            </td>
+
+                            <!-- State -->
+                            <td data-label="State">
+
+                                <span class="status-badge
+                                    maintenance-state-badge
+                                    @MaintenanceUi.StateClass(s.DueState)">
+
+                                    <span class="dot"></span>
+
+                                    @MaintenanceUi.StateText(s.DueState)
+
+                                </span>
+
+                            </td>
+
+                            <!-- Last Maintenance -->
+                            <td data-label="Last maintenance">
+
+                                <span class="maintenance-date">
+
+                                    @(s.LastMaintenanceDate?.ToString("dd MMM yyyy") ?? "-")
+
+                                </span>
+
+                            </td>
+
+                            <!-- Actions -->
+                            <td data-label="Actions"
+                                class="text-end">
+
+                                @if (Model.CanComplete || Model.CanManage)
+                                {
+                                    <div class="dropdown">
+
+                                        <button type="button"
+                                                class="btn btn-outline-secondary
+                                            maintenance-action-btn"
+                                                data-bs-toggle="dropdown"
+                                                aria-expanded="false"
+                                                aria-label="Maintenance actions"
+                                                title="More actions">
+
+                                            <i class="fa-solid fa-ellipsis"
+                                               aria-hidden="true"></i>
+
+                                        </button>
+
+                                        <ul class="dropdown-menu
+                                            dropdown-menu-end
+                                            maintenance-action-menu">
+
+                                            <!-- Record Work -->
+                                            @if (Model.CanComplete)
+                                            {
+                                                <li>
+
+                                                    <a asp-page="/Maintenance/Records/Record"
+                                                       asp-route-scheduleId="@s.Id"
+                                                       class="dropdown-item">
+
+                                                        <i class="fa-solid
+                                                        fa-clipboard-check"
+                                                           aria-hidden="true"></i>
+
+                                                        <span>Record work</span>
+
+                                                    </a>
+
+                                                </li>
+                                            }
+
+                                            <!-- Divider -->
+                                            @if (Model.CanComplete && Model.CanManage)
+                                            {
+                                                <li>
+                                                    <hr class="dropdown-divider" />
+                                                </li>
+                                            }
+
+                                            <!-- Plan Maintenance -->
+                                            @if (Model.CanManage)
+                                            {
+                                                <li>
+
+                                                    <a asp-page="/Maintenance/Records/Create"
+                                                       asp-route-scheduleId="@s.Id"
+                                                       class="dropdown-item">
+
+                                                        <i class="fa-regular
+                                                        fa-calendar-plus"
+                                                           aria-hidden="true"></i>
+
+                                                        <span>Plan</span>
+
+                                                    </a>
+
+                                                </li>
+                                            }
+
+                                        </ul>
+
+                                    </div>
+                                }
+                                else
+                                {
+                                    <span class="text-secondary">
+                                        &mdash;
+                                    </span>
+                                }
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- Table Footer -->
+        <div class="maintenance-table-footer
+            d-flex align-items-center
+            justify-content-between
+            flex-wrap gap-2">
+
+            <span>
+
+                Showing
+                <strong>@Model.Due.Count.ToString("N0")</strong>
+                maintenance schedules
+
+            </span>
+
+        </div>
+
     </div>
+
 </div>

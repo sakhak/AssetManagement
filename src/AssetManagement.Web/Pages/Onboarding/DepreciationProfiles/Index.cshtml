@@ -1,53 +1,418 @@
 @page
 @model AssetManagement.Web.Pages.Onboarding.DepreciationProfiles.IndexModel
 @using AssetManagement.Web.Models
+
 @{
     Layout = "Shared/_Layout";
+
     ViewData["Title"] = "Depreciation Profiles";
     ViewData["Tab"] = "profile";
-    var heading = new HeadingModel { Title = "Depreciation Profiles", Subtitle = "Useful life and salvage rules assigned to assets when they are tagged." };
-    if (Model.CanManage) heading.Actions.Add(new HeadingAction("New Profile", "/Onboarding/DepreciationProfiles/Create", null, true));
+
+    string StatusStyle(string? status)
+    {
+        return status?.Trim().ToLowerInvariant() switch
+        {
+            "active" => "dp-status-active",
+            "inactive" => "dp-status-inactive",
+            "enabled" => "dp-status-active",
+            "disabled" => "dp-status-inactive",
+            "draft" => "dp-status-draft",
+            "approved" => "dp-status-active",
+            "retired" => "dp-status-inactive",
+            _ => "dp-status-default"
+        };
+    }
 }
 
-<partial name="_Heading" model="heading" />
-<partial name="_Tabs" />
-<partial name="_Messages" />
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/motion.css"
+          asp-append-version="true" />
 
-<div class="table-card">
-    <div class="table-toolbar">
+    <link rel="stylesheet"
+          href="~/css/onboarding/depreciation-profiles.css"
+          asp-append-version="true" />
+}
+
+<div class="dp-page">
+
+    <!-- Page Header -->
+    <header class="d-flex flex-wrap
+        align-items-center
+        justify-content-between
+        gap-3 mb-3 animate-fade">
+
         <div>
-            <p class="table-toolbar-title">Profiles</p>
-            <p class="table-toolbar-sub">Assets without a profile use the default 5-year straight-line rule.</p>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb small mb-2">
+
+                    <li class="breadcrumb-item">
+                        Onboarding
+                    </li>
+
+                    <li class="breadcrumb-item active"
+                        aria-current="page">
+                        Depreciation Profiles
+                    </li>
+
+                </ol>
+            </nav>
+
+            <h1 class="dp-page-title mb-1">
+                Depreciation Profiles
+            </h1>
+
+            <p class="text-secondary small mb-0">
+                Useful life and salvage rules assigned
+                to assets when they are tagged.
+            </p>
         </div>
+
+        @if (Model.CanManage)
+        {
+            <a asp-page="/Onboarding/DepreciationProfiles/Create"
+               class="btn btn-primary btn-vibrant
+                d-inline-flex align-items-center
+                gap-2 hover-button hover-press">
+
+                <svg width="16" height="16"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2"
+                     stroke-linecap="round"
+                     aria-hidden="true">
+
+                    <path d="M12 5v14M5 12h14" />
+
+                </svg>
+
+                New Profile
+
+            </a>
+        }
+
+    </header>
+
+    <!-- Navigation Tabs -->
+    <div class="mb-3 animate-fade">
+        <partial name="_Tabs" />
     </div>
-    <div style="overflow-x:auto;">
-        <table class="modern-table">
-            <thead>
-                <tr><th>Code</th><th>Name</th><th>Method</th><th class="text-right">Life</th><th class="text-right">Salvage</th><th>Status</th><th class="text-right">Actions</th></tr>
-            </thead>
-            <tbody>
-                @if (Model.Profiles.Count == 0)
-                {
-                    <tr><td colspan="7"><div class="empty-state"><p>No profiles yet.</p></div></td></tr>
-                }
-                @foreach (var p in Model.Profiles)
-                {
+
+    <!-- System Messages -->
+    <partial name="_Messages" />
+
+    <!-- Depreciation Profiles Card -->
+    <section class="card dp-card animate-up">
+
+        <!-- Card Header -->
+        <div class="card-header bg-white p-3">
+
+            <div class="d-flex align-items-center gap-2 mb-1">
+
+                <h2 class="dp-card-title mb-0">
+                    Depreciation Profiles
+                </h2>
+
+                <span class="badge rounded-pill dp-count">
+                    @Model.Profiles.Count.ToString("N0")
+                </span>
+
+            </div>
+
+            <p class="small text-secondary mb-3">
+                Manage asset useful life and depreciation methods.
+            </p>
+
+            <!-- Default Depreciation Rule -->
+            <div class="dp-rule d-flex
+                align-items-center
+                gap-2 rounded-2 p-2">
+
+                <svg width="17" height="17"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+
+                    <circle cx="12" cy="12" r="10" />
+
+                    <path d="M12 11v5M12 8h.01" />
+
+                </svg>
+
+                <span>
+                    Assets without a profile use the default
+                    <strong>5-year straight-line rule.</strong>
+                </span>
+
+            </div>
+
+        </div>
+
+        <!-- Profiles Table -->
+        <div class="dp-table-wrapper">
+
+            <table class="table table-hover
+                align-middle mb-0 dp-table">
+
+                <thead class="table-light">
+
                     <tr>
-                        <td><span class="cell-mono">@p.Code</span></td>
-                        <td><div class="cell-name">@p.Name</div></td>
-                        <td><span class="cell-text">@p.Method.Replace('_', ' ')</span></td>
-                        <td class="text-right">@p.UsefulLifeMonths months (@((p.UsefulLifeMonths / 12.0).ToString("0.##")) yr)</td>
-                        <td class="text-right">@p.SalvagePercent.ToString("0.##")%</td>
-                        <td><span class="status-badge @OnboardingUi.StatusClass(p.Status)"><span class="dot"></span>@OnboardingUi.StatusText(p.Status)</span></td>
-                        <td class="text-right">
-                            @if (Model.CanManage)
-                            {
-                                <a asp-page="Edit" asp-route-id="@p.Id" class="toolbar-btn">Edit</a>
-                            }
-                        </td>
+                        <th scope="col">Code</th>
+
+                        <th scope="col">Name</th>
+
+                        <th scope="col">Method</th>
+
+                        <th scope="col">Useful Life</th>
+
+                        <th scope="col" class="text-end">
+                            Salvage
+                        </th>
+
+                        <th scope="col">Status</th>
+
+                        <th scope="col" class="text-end">
+                            Actions
+                        </th>
                     </tr>
-                }
-            </tbody>
-        </table>
-    </div>
+
+                </thead>
+
+                <tbody>
+
+                    @if (Model.Profiles.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="7">
+
+                                <div class="text-center py-5">
+
+                                    <div class="dp-empty-icon
+                                        d-inline-flex
+                                        align-items-center
+                                        justify-content-center
+                                        rounded-3 mb-3">
+
+                                        <svg width="26" height="26"
+                                             viewBox="0 0 24 24"
+                                             fill="none"
+                                             stroke="currentColor"
+                                             stroke-width="1.6"
+                                             stroke-linecap="round"
+                                             stroke-linejoin="round"
+                                             aria-hidden="true">
+
+                                            <rect x="4" y="3"
+                                                  width="16"
+                                                  height="18" rx="2" />
+
+                                            <path d="M8 7h8
+                                            M8 12h2
+                                            M14 12h2
+                                            M8 16h2
+                                            M14 16h2" />
+
+                                        </svg>
+
+                                    </div>
+
+                                    <h6 class="fw-semibold mb-2">
+                                        No depreciation profiles
+                                    </h6>
+
+                                    <p class="text-secondary small mb-0">
+                                        No depreciation profiles
+                                        have been created yet.
+                                    </p>
+
+                                    @if (Model.CanManage)
+                                    {
+                                        <a asp-page="Create"
+                                           class="btn btn-primary
+                                            btn-sm mt-3
+                                            hover-press">
+
+                                            Create Profile
+
+                                        </a>
+                                    }
+
+                                </div>
+
+                            </td>
+                        </tr>
+                    }
+
+                    @foreach (var p in Model.Profiles)
+                    {
+                        var usefulLifeYears =
+                            p.UsefulLifeMonths / 12.0;
+
+                        <tr>
+
+                            <!-- Profile Code -->
+                            <td data-label="Code">
+
+                                <span class="dp-code
+                                    font-monospace rounded-2"
+                                      title="@p.Code">
+
+                                    @p.Code
+
+                                </span>
+
+                            </td>
+
+                            <!-- Profile Name -->
+                            <td data-label="Name">
+
+                                <span class="dp-name
+                                    d-block text-truncate"
+                                      title="@p.Name">
+
+                                    @p.Name
+
+                                </span>
+
+                            </td>
+
+                            <!-- Depreciation Method -->
+                            <td data-label="Method">
+
+                                <span class="dp-method">
+
+                                    @p.Method.Replace('_', ' ')
+
+                                </span>
+
+                            </td>
+
+                            <!-- Useful Life -->
+                            <td data-label="Useful Life">
+
+                                <div class="dp-life">
+
+                                    <div class="dp-life-value">
+
+                                        @p.UsefulLifeMonths months
+
+                                    </div>
+
+                                    <span class="dp-life-years">
+
+                                        @usefulLifeYears.ToString("0.##")
+                                        years
+
+                                    </span>
+
+                                </div>
+
+                            </td>
+
+                            <!-- Salvage Percentage -->
+                            <td data-label="Salvage"
+                                class="text-end">
+
+                                <span class="dp-salvage">
+
+                                    @p.SalvagePercent.ToString("0.##")%
+
+                                </span>
+
+                            </td>
+
+                            <!-- Status -->
+                            <td data-label="Status">
+
+                                <span class="badge rounded-pill
+                                    dp-status
+                                    @StatusStyle(p.Status)">
+
+                                    <span class="dp-status-dot"
+                                          aria-hidden="true"></span>
+
+                                    <span class="dp-status-text">
+
+                                        @OnboardingUi.StatusText(p.Status)
+
+                                    </span>
+
+                                </span>
+
+                            </td>
+
+                            <!-- Actions -->
+                            <td data-label="Actions"
+                                class="text-end">
+
+                                @if (Model.CanManage)
+                                {
+                                    <a asp-page="Edit"
+                                       asp-route-id="@p.Id"
+                                       class="btn btn-sm
+                                        dp-edit-btn
+                                        d-inline-flex
+                                        align-items-center
+                                        justify-content-center
+                                        gap-2 hover-press">
+
+                                        <svg width="14" height="14"
+                                             viewBox="0 0 24 24"
+                                             fill="none"
+                                             stroke="currentColor"
+                                             stroke-width="1.8"
+                                             stroke-linecap="round"
+                                             stroke-linejoin="round"
+                                             aria-hidden="true">
+
+                                            <path d="M12 20h9" />
+
+                                            <path d="M16.5 3.5
+                                            a2.12 2.12 0 0 1 3 3
+                                            L9 17l-4 1 1-4Z" />
+
+                                        </svg>
+
+                                        <span>Edit</span>
+
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span class="text-secondary">—</span>
+                                }
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- Table Footer -->
+        <div class="card-footer bg-white px-3 py-3">
+
+            <span class="small text-secondary">
+
+                Showing all
+                <strong class="text-dark">
+                    @Model.Profiles.Count.ToString("N0")
+                </strong>
+                depreciation profiles
+
+            </span>
+
+        </div>
+
+    </section>
+
 </div>

@@ -1,0 +1,671 @@
+﻿/* ==================================================
+   PURCHASE ORDERS
+   Bootstrap 5.3 + LOLC Enterprise Design
+================================================== */
+
+.po-page {
+    --po-primary: #0b5ed7;
+    --po-primary-hover: #0a4da3;
+    --po-border: #e2e8f0;
+    --po-heading: #0f172a;
+    --po-text: #334155;
+    --po-muted: #64748b;
+    --po-light: #f8fafc;
+    --po-radius: 12px;
+    --po-transition: .2s ease;
+    width: 100%;
+    min-width: 0;
+    font-family: "Inter", system-ui, sans-serif;
+    font-size: 14px;
+    color: var(--po-text);
+}
+
+
+    /* ==================================================
+   PAGE HEADER
+================================================== */
+
+    .po-page .po-page-title {
+        font-size: 26px;
+        font-weight: 700;
+        line-height: 1.3;
+        letter-spacing: -.6px;
+        color: var(--po-heading);
+    }
+
+    .po-page .breadcrumb {
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: .6px;
+    }
+
+    .po-page .breadcrumb-item {
+        color: #94A3B8;
+    }
+
+        .po-page .breadcrumb-item.active {
+            color: #2563EB;
+            font-weight: 600;
+        }
+
+
+    /* ==================================================
+   BOOTSTRAP BUTTONS
+================================================== */
+
+    .po-page .btn {
+        min-height: 38px;
+        padding: 8px 14px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 500;
+        white-space: nowrap;
+        transition: background-color var(--po-transition), border-color var(--po-transition), color var(--po-transition), box-shadow var(--po-transition), transform var(--po-transition);
+    }
+
+    .po-page .btn-primary {
+        --bs-btn-bg: var(--po-primary);
+        --bs-btn-border-color: var(--po-primary);
+        --bs-btn-hover-bg: var(--po-primary-hover);
+        --bs-btn-hover-border-color: var(--po-primary-hover);
+        --bs-btn-active-bg: var(--po-primary-hover);
+        --bs-btn-active-border-color: var(--po-primary-hover);
+    }
+
+        .po-page .btn-primary:hover {
+            box-shadow: 0 3px 8px rgba(11, 94, 215, .15);
+        }
+
+    .po-page .btn:active {
+        transform: scale(.98);
+    }
+
+    .po-page .btn-outline-secondary {
+        --bs-btn-color: #475569;
+        --bs-btn-border-color: #dce4ee;
+        --bs-btn-hover-color: #334155;
+        --bs-btn-hover-bg: #f1f5f9;
+        --bs-btn-hover-border-color: #cbd5e1;
+    }
+
+
+    /* ==================================================
+   TABLE CARD
+================================================== */
+
+    .po-page .po-card {
+        width: 100%;
+        min-width: 0;
+        max-width: none;
+        background-color: #fff;
+        border: 1px solid var(--po-border);
+        border-radius: var(--po-radius);
+        overflow: visible;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, .035);
+    }
+
+        .po-page .po-card > .card-header {
+            border-bottom: 1px solid var(--po-border);
+            border-radius: 12px 12px 0 0;
+        }
+
+        .po-page .po-card > .card-footer {
+            border-top: 1px solid var(--po-border);
+            border-radius: 0 0 12px 12px;
+        }
+
+    .po-page .po-card-title {
+        font-size: 17px;
+        font-weight: 650;
+        line-height: 1.4;
+        letter-spacing: -.3px;
+        color: var(--po-heading);
+    }
+
+    .po-page .po-toolbar-heading {
+        flex: 1 1 240px;
+        min-width: 0;
+    }
+
+    .po-page .po-count {
+        background-color: #eff6ff;
+        color: var(--po-primary);
+        padding: 5px 9px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+
+    /* ==================================================
+   SEARCH AND FILTER
+================================================== */
+
+    .po-page .po-search-form {
+        flex: 0 1 auto;
+        min-width: 0;
+    }
+
+    .po-page .form-select,
+    .po-page .form-control,
+    .po-page .input-group-text {
+        min-height: 38px;
+        font-size: 13px;
+        color: var(--po-text);
+        border-color: #dce4ee;
+    }
+
+    .po-page .form-select,
+    .po-page .form-control {
+        border-radius: 8px;
+        transition: border-color var(--po-transition), box-shadow var(--po-transition);
+    }
+
+        .po-page .form-select:focus,
+        .po-page .form-control:focus {
+            border-color: #93b9ef;
+            box-shadow: 0 0 0 3px rgba(11, 94, 215, .08);
+        }
+
+    .po-page .po-status-filter {
+        width: 170px;
+        max-width: 100%;
+        cursor: pointer;
+    }
+
+    .po-page .po-search-group {
+        width: 240px;
+        max-width: 100%;
+        border-radius: 8px;
+        transition: box-shadow var(--po-transition);
+    }
+
+        .po-page .po-search-group .input-group-text {
+            padding-left: 12px;
+            padding-right: 8px;
+            color: #94a3b8;
+            border-right: 0;
+            border-radius: 8px 0 0 8px;
+        }
+
+        .po-page .po-search-group .form-control {
+            padding-left: 4px;
+            border-left: 0;
+            border-radius: 0 8px 8px 0;
+            min-width: 0;
+        }
+
+            .po-page .po-search-group .form-control:focus {
+                box-shadow: none;
+            }
+
+        .po-page .po-search-group:focus-within {
+            box-shadow: 0 0 0 3px rgba(11, 94, 215, .08);
+        }
+
+            .po-page .po-search-group:focus-within > * {
+                border-color: #93b9ef;
+            }
+
+    .po-page .form-control::placeholder {
+        color: #94a3b8;
+        font-size: 12px;
+        opacity: 1;
+    }
+
+
+    /* ==================================================
+   TABLE - NO INTERNAL SCROLL
+================================================== */
+
+    .po-page .po-table-wrapper {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        height: auto;
+        max-height: none;
+        overflow: visible;
+    }
+
+    .po-page .po-table {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        table-layout: fixed;
+        margin-bottom: 0;
+        font-size: 13px;
+        --bs-table-color: #334155;
+        --bs-table-hover-bg: #f8faff;
+        --bs-table-hover-color: #334155;
+        --bs-table-border-color: #edf1f5;
+    }
+
+
+        /* Table Header */
+
+        .po-page .po-table thead th {
+            padding: 14px 12px;
+            background-color: #f5f7fa;
+            border-bottom: 1px solid var(--po-border);
+            color: #475569;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .3px;
+            vertical-align: middle;
+            white-space: normal;
+        }
+
+
+        /* Table Body */
+
+        .po-page .po-table tbody td {
+            height: 60px;
+            padding: 13px 12px;
+            color: var(--po-text);
+            border-bottom: 1px solid #edf1f5;
+            vertical-align: middle;
+            overflow-wrap: anywhere;
+            transition: background-color var(--po-transition), box-shadow var(--po-transition);
+        }
+
+        .po-page .po-table tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+
+        /* ==================================================
+   COLUMN WIDTHS
+================================================== */
+
+        .po-page .po-table th:nth-child(1) {
+            width: 14%;
+        }
+
+        .po-page .po-table th:nth-child(2) {
+            width: 19%;
+        }
+
+        .po-page .po-table th:nth-child(3) {
+            width: 13%;
+        }
+
+        .po-page .po-table th:nth-child(4) {
+            width: 7%;
+        }
+
+        .po-page .po-table th:nth-child(5) {
+            width: 15%;
+        }
+
+        .po-page .po-table th:nth-child(6) {
+            width: 20%;
+        }
+
+        .po-page .po-table th:nth-child(7) {
+            width: 12%;
+        }
+
+
+    /* ==================================================
+   TABLE CONTENT
+================================================== */
+
+    .po-page .po-number {
+        display: inline-block;
+        max-width: 100%;
+        padding: 5px 8px;
+        background-color: #f1f5f9;
+        border: 1px solid #e2e8f0;
+        color: #334155;
+        font-size: 12px;
+        font-weight: 500;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        vertical-align: middle;
+    }
+
+    .po-page .po-vendor {
+        max-width: 100%;
+        color: var(--po-heading);
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .po-page .po-date {
+        color: #64748b;
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .po-page .po-line-count {
+        min-width: 28px;
+        padding: 5px 8px;
+        background-color: #f8fafc;
+        border: 1px solid #e2e8f0;
+        color: #475569;
+        font-size: 12px;
+        font-weight: 500;
+    }
+
+    .po-page .po-amount {
+        color: var(--po-heading);
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .po-page .po-total {
+        line-height: 1.5;
+    }
+
+
+    /* ==================================================
+   STATUS BADGES - FIXED
+================================================== */
+
+    .po-page .po-table .po-status {
+        display: inline-flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 6px;
+        width: fit-content;
+        max-width: 100%;
+        padding: 6px 10px;
+        border: none;
+        border-radius: 50rem;
+        font-size: 11.5px;
+        font-weight: 500;
+        line-height: 1.5;
+        white-space: normal;
+        text-align: left;
+        vertical-align: middle;
+        transition: background-color var(--po-transition), color var(--po-transition);
+    }
+
+    .po-page .po-status-text {
+        min-width: 0;
+        overflow-wrap: normal;
+        word-break: normal;
+    }
+
+
+    /* Status Dot */
+
+    .po-page .po-status-dot {
+        display: inline-block;
+        width: 6px;
+        height: 6px;
+        min-width: 6px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        background-color: currentColor;
+    }
+
+
+    /* Draft */
+
+    .po-page .po-table .po-status.po-status-draft {
+        background-color: #f1f5f9;
+        color: #475569;
+    }
+
+
+    /* Approved */
+
+    .po-page .po-table .po-status.po-status-approved {
+        background-color: #e8faf1;
+        color: #047857;
+    }
+
+
+    /* Partially Received */
+
+    .po-page .po-table .po-status.po-status-partial {
+        background-color: #fef8e7;
+        color: #92400e;
+    }
+
+
+    /* Received */
+
+    .po-page .po-table .po-status.po-status-received {
+        background-color: #edf4ff;
+        color: #0b5ed7;
+    }
+
+
+    /* Cancelled */
+
+    .po-page .po-table .po-status.po-status-cancelled {
+        background-color: #fef2f2;
+        color: #b91c1c;
+    }
+
+
+    /* Unknown Status */
+
+    .po-page .po-table .po-status.po-status-unknown {
+        background-color: #f1f5f9;
+        color: #475569;
+    }
+
+
+    /* ==================================================
+   SMOOTH DETAILS BUTTON
+================================================== */
+
+    .po-page .po-details-btn {
+        min-height: 34px;
+        max-width: 100%;
+        padding: 6px 10px;
+        background-color: #fff;
+        border: 1px solid #dce4ee;
+        border-radius: 7px;
+        color: #475569;
+        font-size: 12px;
+        font-weight: 500;
+        white-space: nowrap;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
+        transition: background-color var(--po-transition), border-color var(--po-transition), color var(--po-transition), box-shadow var(--po-transition), transform var(--po-transition);
+    }
+
+        .po-page .po-details-btn:hover {
+            background-color: #eff6ff;
+            border-color: #bfdbfe;
+            color: var(--po-primary);
+            box-shadow: 0 2px 6px rgba(11, 94, 215, .08);
+        }
+
+        .po-page .po-details-btn:focus-visible {
+            outline: 2px solid var(--po-primary);
+            outline-offset: 2px;
+        }
+
+        .po-page .po-details-btn:active {
+            transform: scale(.97);
+        }
+
+        .po-page .po-details-btn svg {
+            flex-shrink: 0;
+        }
+
+    .po-page .po-action-arrow {
+        transition: transform var(--po-transition);
+    }
+
+    .po-page .po-details-btn:hover .po-action-arrow {
+        transform: translateX(2px);
+    }
+
+
+    /* ==================================================
+   EMPTY STATE
+================================================== */
+
+    .po-page .po-empty-icon {
+        width: 56px;
+        height: 56px;
+        background-color: #eff6ff;
+        color: var(--po-primary);
+    }
+
+
+/* ==================================================
+   RESPONSIVE - LAPTOP
+================================================== */
+
+@media (max-width: 1399.98px) {
+
+    .po-page .po-table thead th,
+    .po-page .po-table tbody td {
+        padding-left: 8px;
+        padding-right: 8px;
+    }
+
+    .po-page .po-action-arrow {
+        display: none;
+    }
+
+    .po-page .po-details-btn {
+        gap: 5px !important;
+        padding: 6px 8px;
+    }
+
+    .po-page .po-table .po-status {
+        padding: 6px 8px;
+        font-size: 11px;
+    }
+}
+
+
+/* ==================================================
+   RESPONSIVE - TABLET
+================================================== */
+
+@media (max-width: 1199.98px) {
+
+    .po-page .po-search-form {
+        flex: 1 1 100%;
+    }
+
+    .po-page .po-search-group {
+        flex: 1;
+        min-width: 160px;
+    }
+
+    .po-page .po-table thead th {
+        font-size: 10px;
+    }
+
+    .po-page .po-table tbody td {
+        font-size: 12px;
+    }
+
+    .po-page .po-details-btn > svg {
+        display: none;
+    }
+}
+
+
+/* ==================================================
+   RESPONSIVE - MOBILE
+   Stacked rows instead of horizontal scrolling
+================================================== */
+
+@media (max-width: 767.98px) {
+
+    .po-page .po-page-title {
+        font-size: 23px;
+    }
+
+    .po-page .po-status-filter,
+    .po-page .po-search-group {
+        width: 100%;
+        flex: 1 1 100%;
+    }
+
+    .po-page .po-search-form .btn {
+        flex: 1;
+    }
+
+    .po-page .po-table,
+    .po-page .po-table tbody,
+    .po-page .po-table tbody tr {
+        display: block;
+        width: 100%;
+    }
+
+        .po-page .po-table thead {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+        }
+
+        .po-page .po-table tbody tr {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--po-border);
+        }
+
+            .po-page .po-table tbody tr:last-child {
+                border-bottom: 0;
+            }
+
+        .po-page .po-table tbody td[data-label] {
+            display: grid;
+            grid-template-columns: 100px minmax(0, 1fr);
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            height: auto;
+            padding: 8px 0;
+            border: 0;
+            text-align: left !important;
+        }
+
+            .po-page .po-table tbody td[data-label]::before {
+                content: attr(data-label);
+                color: var(--po-muted);
+                font-size: 12px;
+                font-weight: 500;
+            }
+
+        .po-page .po-table tbody td[colspan] {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+    .po-page .po-status,
+    .po-page .po-number,
+    .po-page .po-line-count,
+    .po-page .po-details-btn {
+        justify-self: start;
+    }
+
+        .po-page .po-details-btn > svg:first-child {
+            display: inline-block;
+        }
+}
+
+
+/* ==================================================
+   ACCESSIBILITY - REDUCED MOTION
+================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .po-page *,
+    .po-page *::before,
+    .po-page *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .po-page .btn:active,
+    .po-page .po-details-btn:hover .po-action-arrow {
+        transform: none;
+    }
+}

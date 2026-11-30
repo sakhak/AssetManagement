@@ -2,92 +2,444 @@
 @model AssetManagement.Web.Pages.Supplier.IndexModel
 @using AssetManagement.Domain.Enums
 @using AssetManagement.Web.Models
+
 @{
     Layout = "Shared/_Layout";
     ViewData["Title"] = "Supplier Management";
-    var heading = new HeadingModel { Crumb = "Procurement", Title = "Supplier Management", Subtitle = "Vendors that assets are purchased from." };
-    if (Model.CanManage) heading.Actions.Add(new HeadingAction("New Supplier", "/Supplier/Create", null, true));
+
+    var heading = new HeadingModel
+    {
+        Crumb = "Procurement",
+        Title = "Supplier Management",
+        Subtitle = "Vendors that assets are purchased from."
+    };
+
+    if (Model.CanManage)
+    {
+        heading.Actions.Add(
+            new HeadingAction(
+                "New Supplier",
+                "/Supplier/Create",
+                null,
+                true
+            )
+        );
+    }
+
+    var hasFilter =
+        !string.IsNullOrEmpty(Model.SearchTerm) ||
+        !string.IsNullOrEmpty(Model.Status);
 }
 
-<partial name="_Heading" model="heading" />
-<partial name="_Messages" />
+<link rel="stylesheet"
+      href="~/css/supplier/index.css"
+      asp-append-version="true" />
 
-<div class="stat-cards-grid" style="grid-template-columns:repeat(3,1fr);">
-    <div class="stat-card"><div class="stat-value">@Model.Counts.Total</div><div class="stat-label">Total suppliers</div></div>
-    <div class="stat-card"><div class="stat-value">@Model.Counts.Active</div><div class="stat-label">Active</div></div>
-    <div class="stat-card"><div class="stat-value">@Model.Counts.Inactive</div><div class="stat-label">Inactive</div></div>
-</div>
+<div class="supplier-page animate-fade">
 
-<div class="table-card">
-    <div class="table-toolbar">
-        <div>
-            <p class="table-toolbar-title">Suppliers</p>
-            <p class="table-toolbar-sub">@Model.TotalItems found</p>
-        </div>
-        <div class="table-toolbar-controls">
-            <form method="get" style="display:flex; align-items:center; gap:8px;">
-                <select name="Status" class="toolbar-select" style="width:auto;" onchange="this.form.submit()">
-                    <option value="">All statuses</option>
-                    <option value="Active" selected="@(Model.Status == "Active")">Active</option>
-                    <option value="Inactive" selected="@(Model.Status == "Inactive")">Inactive</option>
-                </select>
-                <div class="toolbar-search">
-                    <input type="text" name="SearchTerm" value="@Model.SearchTerm" placeholder="Name, contact, phone, email…" style="width:230px;" />
+    <!-- Page Heading -->
+    <partial name="_Heading" model="heading" />
+    <partial name="_Messages" />
+
+    <!-- KPI Cards -->
+    <div class="row g-3 mb-4">
+
+        <!-- Total Suppliers -->
+        <div class="col-12 col-md-4">
+            <div class="card supplier-stat-card hover-border h-100">
+                <div class="card-body d-flex align-items-center
+                    justify-content-between gap-3">
+
+                    <div>
+                        <div class="supplier-stat-label">
+                            Total suppliers
+                        </div>
+
+                        <div class="supplier-stat-value">
+                            @Model.Counts.Total
+                        </div>
+                    </div>
+
+                    <div class="supplier-stat-icon icon-primary">
+                        <i class="fa-solid fa-building"
+                           aria-hidden="true"></i>
+                    </div>
+
                 </div>
-                @if (!string.IsNullOrEmpty(Model.SearchTerm) || !string.IsNullOrEmpty(Model.Status))
-                {
-                    <a asp-page="Index" class="toolbar-btn" style="color:#DC2626; border-color:#FCA5A5;">Clear</a>
-                }
-            </form>
+            </div>
         </div>
+
+        <!-- Active Suppliers -->
+        <div class="col-12 col-md-4">
+            <div class="card supplier-stat-card hover-border h-100">
+                <div class="card-body d-flex align-items-center
+                    justify-content-between gap-3">
+
+                    <div>
+                        <div class="supplier-stat-label">
+                            Active
+                        </div>
+
+                        <div class="supplier-stat-value">
+                            @Model.Counts.Active
+                        </div>
+                    </div>
+
+                    <div class="supplier-stat-icon icon-success">
+                        <i class="fa-solid fa-circle-check"
+                           aria-hidden="true"></i>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Inactive Suppliers -->
+        <div class="col-12 col-md-4">
+            <div class="card supplier-stat-card hover-border h-100">
+                <div class="card-body d-flex align-items-center
+                    justify-content-between gap-3">
+
+                    <div>
+                        <div class="supplier-stat-label">
+                            Inactive
+                        </div>
+
+                        <div class="supplier-stat-value">
+                            @Model.Counts.Inactive
+                        </div>
+                    </div>
+
+                    <div class="supplier-stat-icon icon-neutral">
+                        <i class="fa-solid fa-box-archive"
+                           aria-hidden="true"></i>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
     </div>
 
-    <div style="overflow-x:auto;">
-        <table class="modern-table">
-            <thead>
-                <tr>
-                    <th>Name</th>
-                    <th>Contact Person</th>
-                    <th>Phone</th>
-                    <th>Email</th>
-                    <th>Address</th>
-                    <th>Status</th>
-                    @if (Model.CanManage)
-                    {
-                        <th class="text-right">Actions</th>
-                    }
-                </tr>
-            </thead>
-            <tbody>
-                @if (Model.Suppliers.Count == 0)
+    <!-- Supplier Table Card -->
+    <div class="card supplier-table-card">
+
+        <!-- Table Toolbar -->
+        <div class="card-body supplier-toolbar
+            d-flex align-items-center
+            justify-content-between
+            flex-wrap gap-3">
+
+            <!-- Table Heading -->
+            <div class="supplier-toolbar-heading">
+
+                <h2 class="supplier-table-title mb-1">
+                    Suppliers
+                </h2>
+
+                <p class="supplier-table-subtitle mb-0">
+                    @Model.TotalItems suppliers found
+                </p>
+
+            </div>
+
+            <!-- Search and Filters -->
+            <form method="get"
+                  class="supplier-filter-form
+                d-flex align-items-center
+                flex-wrap gap-2">
+
+                <!-- Status Filter -->
+                <select name="Status"
+                        class="form-select supplier-status-select"
+                        aria-label="Filter by status"
+                        onchange="this.form.submit()">
+
+                    <option value="">
+                        All statuses
+                    </option>
+
+                    <option value="Active"
+                            selected="@(Model.Status == "Active")">
+                        Active
+                    </option>
+
+                    <option value="Inactive"
+                            selected="@(Model.Status == "Inactive")">
+                        Inactive
+                    </option>
+
+                </select>
+
+                <!-- Search Input -->
+                <input type="search"
+                       name="SearchTerm"
+                       value="@Model.SearchTerm"
+                       class="form-control supplier-search-input"
+                       placeholder="Search in table..."
+                       aria-label="Search suppliers" />
+
+                <!-- Search Button -->
+                <button type="submit"
+                        class="btn btn-primary
+                    supplier-filter-btn
+                    hover-button hover-press">
+
+                    <i class="fa-solid fa-magnifying-glass me-1"
+                       aria-hidden="true"></i>
+
+                    Search
+
+                </button>
+
+                <!-- Clear Filter -->
+                @if (hasFilter)
                 {
-                    <tr><td colspan="7"><div class="empty-state"><p>No suppliers found.</p></div></td></tr>
+                    <a asp-page="Index"
+                       class="btn btn-outline-secondary
+                        supplier-filter-btn hover-button">
+
+                        <i class="fa-solid fa-xmark me-1"
+                           aria-hidden="true"></i>
+
+                        Clear
+
+                    </a>
                 }
-                @foreach (var s in Model.Suppliers)
-                {
-                    var active = s.Status == BaseStatus.Active;
+
+            </form>
+
+        </div>
+
+        <!-- Table Container -->
+        <div class="supplier-table-wrap">
+
+            <table class="table table-hover align-middle mb-0
+                supplier-table">
+
+                <thead>
                     <tr>
-                        <td><div class="cell-name">@s.FullName</div></td>
-                        <td><span class="cell-text">@s.ContactPerson</span></td>
-                        <td><span class="cell-text">@s.PhoneNumber</span></td>
-                        <td><span class="cell-text">@s.Email</span></td>
-                        <td><span class="cell-text">@s.AddressLine1</span></td>
-                        <td><span class="status-badge @(active ? "active" : "inactive")"><span class="dot"></span>@s.Status</span></td>
+                        <th scope="col">Name</th>
+                        <th scope="col">Contact Person</th>
+                        <th scope="col">Phone</th>
+                        <th scope="col">Email</th>
+                        <th scope="col">Address</th>
+                        <th scope="col">Status</th>
+
                         @if (Model.CanManage)
                         {
-                            <td class="text-right">
-                                <a asp-page="Edit" asp-route-id="@s.Id" class="toolbar-btn">Edit</a>
-                                <form method="post" asp-page-handler="Toggle" asp-route-id="@s.Id" asp-route-active="@(!active)" style="display:inline;">
-                                    <button type="submit" class="toolbar-btn">@(active ? "Deactivate" : "Activate")</button>
-                                </form>
-                            </td>
+                            <th scope="col" class="text-end">
+                                Actions
+                            </th>
                         }
                     </tr>
-                }
-            </tbody>
-        </table>
+                </thead>
+
+                <tbody>
+
+                    <!-- Empty State -->
+                    @if (Model.Suppliers.Count == 0)
+                    {
+                        <tr class="supplier-empty-row">
+
+                            <td colspan="@(Model.CanManage ? 7 : 6)"
+                                class="text-center">
+
+                                <div class="supplier-empty-state py-5">
+
+                                    <i class="fa-regular fa-folder-open
+                                    d-block mb-3"
+                                       aria-hidden="true"></i>
+
+                                    <h6 class="mb-1">
+                                        No suppliers found.
+                                    </h6>
+
+                                    <p class="text-secondary mb-0">
+                                        No records match your current search.
+                                    </p>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+                    }
+
+                    <!-- Supplier Records -->
+                    @foreach (var s in Model.Suppliers)
+                    {
+                        var active = s.Status == BaseStatus.Active;
+
+                        <tr>
+
+                            <!-- Name -->
+                            <td data-label="Name">
+                                <span class="supplier-name supplier-truncate"
+                                      title="@s.FullName">
+                                    @s.FullName
+                                </span>
+                            </td>
+
+                            <!-- Contact Person -->
+                            <td data-label="Contact Person">
+                                <span class="supplier-truncate"
+                                      title="@s.ContactPerson">
+                                    @s.ContactPerson
+                                </span>
+                            </td>
+
+                            <!-- Phone -->
+                            <td data-label="Phone">
+                                <span class="supplier-truncate"
+                                      title="@s.PhoneNumber">
+                                    @s.PhoneNumber
+                                </span>
+                            </td>
+
+                            <!-- Email -->
+                            <td data-label="Email">
+                                <span class="supplier-truncate"
+                                      title="@s.Email">
+                                    @s.Email
+                                </span>
+                            </td>
+
+                            <!-- Address -->
+                            <td data-label="Address">
+                                <span class="supplier-truncate"
+                                      title="@s.AddressLine1">
+                                    @s.AddressLine1
+                                </span>
+                            </td>
+
+                            <!-- Status -->
+                            <td data-label="Status">
+
+                                <span class="badge rounded-pill
+                                    supplier-status-badge
+                                    @(active
+    ? "status-active"
+    : "status-inactive")">
+
+                                    <span class="supplier-status-dot"></span>
+
+                                    @s.Status
+
+                                </span>
+
+                            </td>
+
+                            <!-- Actions -->
+                            @if (Model.CanManage)
+                            {
+                                <td data-label="Actions"
+                                    class="text-end">
+
+                                    <div class="dropdown">
+
+                                        <button type="button"
+                                                class="btn btn-outline-secondary
+                                            supplier-action-btn"
+                                                data-bs-toggle="dropdown"
+                                                aria-expanded="false"
+                                                aria-label="Supplier actions"
+                                                title="More actions">
+
+                                            <i class="fa-solid fa-ellipsis"
+                                               aria-hidden="true"></i>
+
+                                        </button>
+
+                                        <ul class="dropdown-menu
+                                            dropdown-menu-end
+                                            supplier-action-menu">
+
+                                            <!-- Edit -->
+                                            <li>
+
+                                                <a asp-page="Edit"
+                                                   asp-route-id="@s.Id"
+                                                   class="dropdown-item">
+
+                                                    <i class="fa-regular
+                                                    fa-pen-to-square"
+                                                       aria-hidden="true"></i>
+
+                                                    <span>Edit</span>
+
+                                                </a>
+
+                                            </li>
+
+                                            <li>
+                                                <hr class="dropdown-divider" />
+                                            </li>
+
+                                            <!-- Activate / Deactivate -->
+                                            <li>
+
+                                                <form method="post"
+                                                      asp-page-handler="Toggle"
+                                                      asp-route-id="@s.Id"
+                                                      asp-route-active="@(!active)">
+
+                                                    <button type="submit"
+                                                            class="dropdown-item">
+
+                                                        <i class="fa-solid
+                                                        @(active
+    ? "fa-ban"
+    : "fa-circle-check")"
+                                                           aria-hidden="true"></i>
+
+                                                        <span>
+                                                            @(active
+                                                                ? "Deactivate"
+                                                                : "Activate")
+                                                        </span>
+
+                                                    </button>
+
+                                                </form>
+
+                                            </li>
+
+                                        </ul>
+
+                                    </div>
+
+                                </td>
+                            }
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- Existing Pagination -->
+        <div class="supplier-pagination">
+
+            <partial name="_Pager"
+                     model="@((Model.PageNumber,
+                               Model.TotalPages,
+                               Model.TotalItems,
+                               "suppliers",
+                               (Func<int, string>)(p =>
+                                   Url.Page("Index", new
+                                   {
+                                       pageNumber = p,
+                                       pageSize = Model.PageSize,
+                                       searchTerm = Model.SearchTerm,
+                                       status = Model.Status
+                                   })!)))" />
+
+        </div>
+
     </div>
 
-    <partial name="_Pager" model="@((Model.PageNumber, Model.TotalPages, Model.TotalItems, "suppliers",
-        (Func<int, string>)(p => Url.Page("Index", new { pageNumber = p, pageSize = Model.PageSize, searchTerm = Model.SearchTerm, status = Model.Status })!)))" />
 </div>

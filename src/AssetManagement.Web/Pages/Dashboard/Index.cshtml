@@ -1,226 +1,640 @@
 @page
 @model AssetManagement.Web.Pages.Dashboard.IndexModel
-@using AssetManagement.Web.Models
+@using System.Globalization
+@using System.Linq
+@using System.Collections.Generic
 @{
     Layout = "Shared/_Layout";
     ViewData["Title"] = "Dashboard";
     var d = Model.Data;
-    var heading = new HeadingModel
+    string Number(double value) =>
+        value.ToString("0.##", CultureInfo.InvariantCulture);
+    string Percentage(double count, double total) =>
+        Number(total > 0
+            ? Math.Clamp(count * 100.0 / total, 0, 100)
+            : 0);
+    var servicePercent = Percentage(
+        d.InServiceAssets,
+        d.TotalAssets);
+    var maxCategory = Math.Max(
+        1,
+        d.ByCategory.Select(x => x.Count)
+            .DefaultIfEmpty(0).Max());
+    var maxDepartment = Math.Max(
+        1,
+        d.ByDepartment.Select(x => x.Count)
+            .DefaultIfEmpty(0).Max());
+    string AlertClass(string? level) =>
+        level?.ToLowerInvariant() switch
+        {
+            "danger" => "is-danger",
+            "warning" => "is-warning",
+            _ => "is-info"
+        };
+    string AlertIcon(string? level) =>
+        level?.ToLowerInvariant() switch
+        {
+            "danger" => "fa-circle-exclamation",
+            "warning" => "fa-clock",
+            _ => "fa-circle-info"
+        };
+    string StatusClass(string? status) =>
+        status?.ToLowerInvariant() switch
+        {
+            "approved" or "completed" or "accepted"
+                or "active" => "is-success",
+            "pending" or "pending approval" or "dispatched"
+                or "in progress" => "is-warning",
+            "rejected" or "cancelled" => "is-danger",
+            _ => "is-neutral"
+        };
+    // Asset status chart
+    var statusItems = d.ByStatus.ToList();
+    var statusTotal = statusItems.Sum(
+        x => (double)x.Count);
+    var colors = new[]
     {
-        Crumb = "Main",
-        Title = "Dashboard",
-        Subtitle = $"Asset overview as of {d.AsOf:dd MMM yyyy}. Depreciation figures cover assets still in service."
+        "#3978cf",
+        "#d9a441",
+        "#94a3b8",
+        "#16a34a",
+        "#64748b",
+        "#dc2626"
     };
-    heading.Actions.Add(new HeadingAction("Reports", "/Reports/Index"));
-    var servicePercent = d.TotalAssets > 0 ? Math.Round(d.InServiceAssets * 100.0 / d.TotalAssets) : 0;
-    var alertCount = d.Alerts.Sum(a => a.Count);
-    var maxStatus = Math.Max(1, d.ByStatus.Count == 0 ? 0 : d.ByStatus.Max(x => x.Count));
-    var maxCategory = Math.Max(1, d.ByCategory.Count == 0 ? 0 : d.ByCategory.Max(x => x.Count));
-    var maxDepartment = Math.Max(1, d.ByDepartment.Count == 0 ? 0 : d.ByDepartment.Max(x => x.Count));
-    var statusTotal = d.ByStatus.Sum(x => x.Count);
-    var categoryTotal = d.ByCategory.Sum(x => x.Count);
-    var departmentTotal = d.ByDepartment.Sum(x => x.Count);
-    string AlertClass(string? level) => level?.ToLowerInvariant() switch
+    var segments = new List<string>();
+    double position = 0;
+    for (var i = 0; i < statusItems.Count; i++)
     {
-        "danger" => "is-danger",
-        "warning" => "is-warning",
-        _ => "is-info"
-    };
-    string StatusClass(string? status) => status?.ToLowerInvariant() switch
-    {
-        "completed" or "accepted" or "approved" or "active" => "badge-success",
-        "pending" or "pending approval" or "dispatched" or "in progress" => "badge-warning",
-        "rejected" or "cancelled" => "badge-danger",
-        _ => "badge-neutral"
-    };
+        var start = position;
+        var percent = statusTotal > 0
+            ? statusItems[i].Count * 100.0 / statusTotal
+            : 0;
+        position += percent;
+        var color = colors[i % colors.Length];
+        segments.Add(
+            $"{color} {Number(start)}% {Number(position)}%");
+    }
+    var donutBackground = statusTotal > 0
+        ? $"conic-gradient({string.Join(", ", segments)})"
+        : "#e2e8f0";
 }
 @section Styles {
-    <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/motion.css" asp-append-version="true" />
+    <link rel="stylesheet"
+          href="~/css/dashboard.css"
+          asp-append-version="true" />
 }
-<partial name="_Heading" model="heading" />
-<div class="ux-dashboard">
-    <section class="kpi-grid" aria-label="Asset summary">
-        <div class="ux-card kpi-card">
-            <div class="kpi-header"><span class="kpi-label">Total Assets</span><span class="kpi-icon icon-blue" aria-hidden="true">▣</span></div>
-            <div class="kpi-value">@d.TotalAssets.ToString("N0")</div>
-            <div class="kpi-meta"><span class="meta-pill">@d.InServiceAssets.ToString("N0") in service</span><span class="meta-muted">(@servicePercent%)</span></div>
+<div class="enterprise-dashboard">
+    <!-- ==========================================
+         PAGE HEADER
+    =========================================== -->
+    <div class="ed-page-header animate-fade">
+        <div class="ed-heading">
+            <h1>Dashboard</h1>
+            <p>
+                Asset overview as of
+                @d.AsOf.ToString("dd MMM yyyy")
+            </p>
         </div>
-        <div class="ux-card kpi-card">
-            <div class="kpi-header"><span class="kpi-label">Purchase Cost</span><span class="kpi-icon icon-slate" aria-hidden="true">$</span></div>
-            <div class="kpi-multi-values">
-                @if (d.Totals.Count == 0)
-                {
-                    <div class="kpi-value">0</div>
-                }
-                @foreach (var t in d.Totals)
-                {
-                    <div class="kpi-value-row"><span class="currency-code">@t.Currency</span><span class="kpi-figure">@t.Cost.ToString("N0")</span></div>
-                }
-            </div>
-            <div class="kpi-meta"><span class="meta-muted">Original acquisition value</span></div>
+        <div class="ed-header-actions">
+            <a asp-page="/Reports/Index"
+               class="btn btn-vibrant btn-purple">
+                <i class="fa-regular fa-file-lines me-1" aria-hidden="true"></i>
+                Reports
+            </a>
+            <a asp-page="/Assets/Create"
+               class="btn btn-primary btn-vibrant ed-btn-primary hover-button">
+                <i class="fa-solid fa-plus"
+                   aria-hidden="true"></i>
+                Add Asset
+            </a>
         </div>
-        <div class="ux-card kpi-card">
-            <div class="kpi-header"><span class="kpi-label">Accumulated Depreciation</span><span class="kpi-icon icon-rose" aria-hidden="true">↘</span></div>
-            <div class="kpi-multi-values">
-                @if (d.Totals.Count == 0)
-                {
-                    <div class="kpi-value">0</div>
-                }
-                @foreach (var t in d.Totals)
-                {
-                    <div class="kpi-value-row"><span class="currency-code">@t.Currency</span><span class="kpi-figure text-danger">@t.Accumulated.ToString("N0")</span><span class="depreciation-tag">@t.DepreciatedPercent%</span></div>
-                }
+    </div>
+    <!-- ==========================================
+         KPI CARDS
+    =========================================== -->
+    <section class="row g-3 mb-3"
+             aria-label="Asset summary">
+        <!-- Total Assets -->
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card ed-card ed-kpi h-100
+                animate-up hover-border">
+                <div class="ed-kpi-header">
+                    <span>Total Assets</span>
+                    <i class="fa-solid fa-cubes"
+                       aria-hidden="true"></i>
+                </div>
+                <div class="ed-kpi-value">
+                    @d.TotalAssets.ToString("N0")
+                </div>
+                <div class="ed-kpi-footer">
+                    <span class="ed-service-dot"></span>
+                    <strong>
+                        @d.InServiceAssets.ToString("N0")
+                    </strong>
+                    <span>
+                        in service (@servicePercent%)
+                    </span>
+                </div>
             </div>
-            <div class="kpi-meta"><span class="meta-muted">Recognized life-to-date</span></div>
         </div>
-        <div class="ux-card kpi-card">
-            <div class="kpi-header"><span class="kpi-label">Net Book Value</span><span class="kpi-icon icon-emerald" aria-hidden="true">◇</span></div>
-            <div class="kpi-multi-values">
-                @if (d.Totals.Count == 0)
-                {
-                    <div class="kpi-value">0</div>
-                }
-                @foreach (var t in d.Totals)
-                {
-                    <div class="kpi-value-row"><span class="currency-code">@t.Currency</span><span class="kpi-figure text-emerald">@t.BookValue.ToString("N0")</span></div>
-                }
+        <!-- Purchase Cost -->
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card ed-card ed-kpi h-100
+                animate-up hover-border delay-1">
+                <div class="ed-kpi-header">
+                    <span>Purchase Cost</span>
+                    <i class="fa-solid fa-wallet"
+                       aria-hidden="true"></i>
+                </div>
+                <div class="ed-kpi-financial">
+                    @if (d.Totals.Count == 0)
+                    {
+                        <div class="ed-kpi-value">0</div>
+                    }
+                    @foreach (var t in d.Totals)
+                    {
+                        <div class="ed-currency-row">
+                            <span class="ed-kpi-value">
+                                @t.Cost.ToString("N0")
+                            </span>
+                            <span class="ed-currency">
+                                @t.Currency
+                            </span>
+                        </div>
+                    }
+                </div>
+                <div class="ed-kpi-footer">
+                    Original asset value
+                </div>
             </div>
-            <div class="kpi-meta"><span class="meta-muted">Current carrying value</span></div>
+        </div>
+        <!-- Depreciation -->
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card ed-card ed-kpi h-100
+                animate-up hover-border delay-2">
+                <div class="ed-kpi-header">
+                    <span>Depreciation</span>
+                    <i class="fa-solid fa-arrow-trend-down"
+                       aria-hidden="true"></i>
+                </div>
+                <div class="ed-kpi-financial">
+                    @if (d.Totals.Count == 0)
+                    {
+                        <div class="ed-kpi-value">0</div>
+                    }
+                    @foreach (var t in d.Totals)
+                    {
+                        <div class="ed-financial-item">
+                            <div class="ed-currency-row">
+                                <span class="ed-kpi-value">
+                                    @t.Accumulated.ToString("N0")
+                                </span>
+                                <span class="ed-currency">
+                                    @t.Currency
+                                </span>
+                            </div>
+                            <div class="ed-financial-caption">
+                                @t.DepreciatedPercent% depreciated
+                            </div>
+                        </div>
+                    }
+                </div>
+                <div class="ed-kpi-footer">
+                    Accumulated depreciation
+                </div>
+            </div>
+        </div>
+        <!-- Net Book Value -->
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card ed-card ed-kpi h-100
+                animate-up hover-border delay-3">
+                <div class="ed-kpi-header">
+                    <span>Net Book Value</span>
+                    <i class="fa-solid fa-landmark"
+                       aria-hidden="true"></i>
+                </div>
+                <div class="ed-kpi-financial">
+                    @if (d.Totals.Count == 0)
+                    {
+                        <div class="ed-kpi-value">0</div>
+                    }
+                    @foreach (var t in d.Totals)
+                    {
+                        <div class="ed-currency-row">
+                            <span class="ed-kpi-value">
+                                @t.BookValue.ToString("N0")
+                            </span>
+                            <span class="ed-currency">
+                                @t.Currency
+                            </span>
+                        </div>
+                    }
+                </div>
+                <div class="ed-kpi-footer">
+                    Remaining asset value
+                </div>
+            </div>
         </div>
     </section>
-    <div class="bento-grid">
-        <div class="bento-main">
-            <section class="ux-card">
-                <div class="card-header">
-                    <div><h2 class="card-title">Needs Attention</h2><p class="card-subtitle">Open items across movements, disposals, lifecycle, and maintenance</p></div>
-                    @if (alertCount > 0)
-                    {
-                        <span class="header-counter">@alertCount open</span>
-                    }
+    <!-- ==========================================
+         ASSET ANALYTICS
+    =========================================== -->
+    <section class="row g-3 mb-3"
+             aria-label="Asset analytics">
+        <!-- Asset Distribution -->
+        <div class="col-12 col-xl-7">
+            <div class="card ed-card h-100
+                animate-up delay-2">
+                <div class="ed-card-header">
+                    <div>
+                        <h2 class="ed-card-title">
+                            Asset Distribution
+                        </h2>
+                        <p class="ed-card-subtitle">
+                            Assets across the organization
+                        </p>
+                    </div>
+                    <ul class="nav nav-pills ed-tabs"
+                        role="tablist">
+                        <li class="nav-item"
+                            role="presentation">
+                            <button class="nav-link active"
+                                    id="ed-category-tab"
+                                    data-bs-toggle="pill"
+                                    data-bs-target="#ed-category-panel"
+                                    type="button"
+                                    role="tab"
+                                    aria-controls="ed-category-panel"
+                                    aria-selected="true">
+                                Category
+                            </button>
+                        </li>
+                        <li class="nav-item"
+                            role="presentation">
+                            <button class="nav-link"
+                                    id="ed-department-tab"
+                                    data-bs-toggle="pill"
+                                    data-bs-target="#ed-department-panel"
+                                    type="button"
+                                    role="tab"
+                                    aria-controls="ed-department-panel"
+                                    aria-selected="false">
+                                Department
+                            </button>
+                        </li>
+                    </ul>
                 </div>
-                <div class="card-body">
-                    @if (d.Alerts.Count == 0)
-                    {
-                        <div class="ux-empty-state"><div class="empty-icon">✓</div><p class="empty-title">All caught up</p><p class="empty-desc">No pending actions require your attention right now.</p></div>
-                    }
-                    else
-                    {
-                        <div class="alert-list">
-                            @foreach (var a in d.Alerts)
+                <div class="ed-card-body">
+                    <div class="tab-content">
+                        <!-- Category Chart -->
+                        <div class="tab-pane fade show active"
+                             id="ed-category-panel"
+                             role="tabpanel"
+                             aria-labelledby="ed-category-tab"
+                             tabindex="0">
+                            @if (d.ByCategory.Count == 0)
                             {
-                                <a class="alert-item @AlertClass(a.Level)" href="@a.Link"><span class="alert-badge">@a.Count</span><span class="alert-content"><span class="alert-title">@a.Title</span><span class="alert-detail">@a.Detail</span></span><span class="alert-chevron" aria-hidden="true">›</span></a>
+                                <div class="ed-empty">
+                                    <i class="fa-solid fa-chart-column"
+                                       aria-hidden="true"></i>
+                                    <span>
+                                        No category data available.
+                                    </span>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="ed-chart-scroll">
+                                    <div class="ed-column-chart">
+                                        @foreach (var s in d.ByCategory
+                                            .OrderByDescending(x => x.Count))
+                                        {
+                                            var height = Percentage(
+                                                s.Count, maxCategory);
+                                            <div class="ed-chart-column">
+                                                <div class="ed-bar-track">
+                                                    <div class="ed-bar-position"
+                                                         style="height: @(height)%">
+                                                        <span class="ed-bar-value">
+                                                            @s.Count.ToString("N0")
+                                                        </span>
+                                                        <div class="ed-chart-bar
+                                                            animate-bar-y"
+                                                             title="@s.Label: @s.Count">
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="ed-bar-label"
+                                                     title="@s.Label">
+                                                    @s.Label
+                                                </div>
+                                                <div class="ed-bar-percent">
+                                                    @Percentage(s.Count, d.TotalAssets)%
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
                             }
                         </div>
-                    }
-                </div>
-            </section>
-            <section class="ux-card">
-                <div class="card-header">
-                    <div><h2 class="card-title">Recent Movements</h2><p class="card-subtitle">Latest asset transfers, assignments, and custody updates</p></div>
-                    <div class="movement-actions">
-                        <div class="filter-pills" role="group" aria-label="Filter movements by status">
-                            <button type="button" class="filter-pill active" data-movement-filter="all" aria-pressed="true">All</button>
-                            <button type="button" class="filter-pill" data-movement-filter="pending" aria-pressed="false">Pending</button>
-                            <button type="button" class="filter-pill" data-movement-filter="pending approval" aria-pressed="false">Pending Approval</button>
-                            <button type="button" class="filter-pill" data-movement-filter="dispatched" aria-pressed="false">Dispatched</button>
-                            <button type="button" class="filter-pill" data-movement-filter="accepted" aria-pressed="false">Accepted</button>
-                            <button type="button" class="filter-pill" data-movement-filter="completed" aria-pressed="false">Completed</button>
+                        <!-- Department Chart -->
+                        <div class="tab-pane fade"
+                             id="ed-department-panel"
+                             role="tabpanel"
+                             aria-labelledby="ed-department-tab"
+                             tabindex="0">
+                            @if (d.ByDepartment.Count == 0)
+                            {
+                                <div class="ed-empty">
+                                    <i class="fa-solid fa-chart-column"
+                                       aria-hidden="true"></i>
+                                    <span>
+                                        No department data available.
+                                    </span>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="ed-chart-scroll">
+                                    <div class="ed-column-chart">
+                                        @foreach (var s in d.ByDepartment
+                                            .OrderByDescending(x => x.Count))
+                                        {
+                                            var height = Percentage(
+                                                s.Count, maxDepartment);
+                                            <div class="ed-chart-column">
+                                                <div class="ed-bar-track">
+                                                    <div class="ed-bar-position"
+                                                         style="height: @(height)%">
+                                                        <span class="ed-bar-value">
+                                                            @s.Count.ToString("N0")
+                                                        </span>
+                                                        <div class="ed-chart-bar
+                                                            animate-bar-y"
+                                                             title="@s.Label: @s.Count">
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="ed-bar-label"
+                                                     title="@s.Label">
+                                                    @s.Label
+                                                </div>
+                                                <div class="ed-bar-percent">
+                                                    @Percentage(s.Count, d.TotalAssets)%
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            }
                         </div>
-                        <a asp-page="/AssetMovements/Index" class="btn-ghost">View all →</a>
                     </div>
                 </div>
-                <div class="table-responsive">
-                    <table class="ux-table">
-                        <thead><tr><th>Asset</th><th>Type</th><th>Route (From → To)</th><th>Status</th><th class="text-right">Requested</th></tr></thead>
-                        <tbody id="movementsTableBody">
-                            @foreach (var m in d.RecentMovements)
-                            {
-                                <tr data-movement-status="@m.Status">
-                                    <td><div class="asset-cell"><span class="asset-name">@m.AssetName</span><span class="asset-code">@m.AssetNumber</span></div></td>
-                                    <td><span class="type-tag">@m.MovementType</span></td>
-                                    <td><div class="route-cell"><span class="route-node" title="@m.From">@m.From</span><span class="route-arrow">→</span><span class="route-node route-dest" title="@m.To">@m.To</span></div></td>
-                                    <td><span class="status-badge @StatusClass(m.Status)"><span class="status-dot"></span>@m.Status</span></td>
-                                    <td class="text-right"><span class="date-cell">@m.RequestDate?.ToString("dd MMM yyyy")</span></td>
-                                </tr>
-                            }
-                            <tr id="movementsEmptyRow" hidden><td colspan="5"><div class="ux-empty-state"><p class="empty-title">No movements recorded</p><p class="empty-desc">No movements match the selected status.</p></div></td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </section>
+            </div>
         </div>
-        <aside class="bento-sidebar">
-            <section class="ux-card">
-                <div class="card-header"><h2 class="card-title">Assets by Status</h2></div><div class="card-body">
-                @if (d.ByStatus.Count == 0)
-                {
-                    <p class="empty-inline">No assets registered yet.</p>
-                }
-                else
-                {
-
-                    <div class="metric-bars">@foreach (var s in d.ByStatus) {
-                        <div class="metric-row"><div class="metric-info"><span class="metric-label">@s.Label</span><span class="metric-count-group"><span class="metric-count">@s.Count.ToString("N0")</span><span class="metric-pct">(@(statusTotal > 0 ? Math.Round(s.Count * 100.0 / statusTotal) : 0)%)</span></span></div><div class="progress-track"><div class="progress-fill fill-blue" style="width:@(s.Count * 100.0 / maxStatus)%"></div></div></div>
+        <!-- Asset Status -->
+        <div class="col-12 col-xl-5">
+            <div class="card ed-card h-100
+                animate-up delay-3">
+                <div class="ed-card-header">
+                    <div>
+                        <h2 class="ed-card-title">
+                            Asset Status
+                        </h2>
+                        <p class="ed-card-subtitle">
+                            Current asset conditions
+                        </p>
+                    </div>
+                    <i class="fa-solid fa-chart-pie
+                    ed-header-icon"
+                       aria-hidden="true"></i>
+                </div>
+                <div class="ed-card-body">
+                    <div class="ed-status-content">
+                        <div class="ed-donut animate-scale delay-3"
+                             style="background: @donutBackground"
+                             role="img"
+                             aria-label="Asset status distribution">
+                            <div class="ed-donut-center">
+                                <strong>
+                                    @d.TotalAssets.ToString("N0")
+                                </strong>
+                                <span>Total assets</span>
+                            </div>
+                        </div>
+                        <div class="ed-status-list">
+                            @if (statusItems.Count == 0)
+                            {
+                                <div class="ed-empty-text">
+                                    No status data available.
+                                </div>
+                            }
+                            @for (var i = 0;
+                                  i < statusItems.Count;
+                                  i++)
+                            {
+                                var s = statusItems[i];
+                                var color = colors[i % colors.Length];
+                                <div class="ed-status-item">
+                                    <div class="ed-status-label">
+                                        <span class="ed-status-dot"
+                                              style="background-color: @color">
+                                        </span>
+                                        <span title="@s.Label">
+                                            @s.Label
+                                        </span>
+                                    </div>
+                                    <strong>
+                                        @s.Count.ToString("N0")
+                                    </strong>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    <div class="ed-status-footer">
+                        <span>Assets in service</span>
+                        <strong>@servicePercent%</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- ==========================================
+         REQUIRES ATTENTION
+    =========================================== -->
+    <section class="card ed-card ed-attention-card
+        mb-3 animate-up delay-3">
+        <div class="ed-card-header">
+            <h2 class="ed-card-title">
+                Requires Attention
+            </h2>
+            <i class="fa-regular fa-bell
+            ed-header-icon"
+               aria-hidden="true"></i>
+        </div>
+        <div class="ed-attention-body">
+            @if (d.Alerts.Count == 0)
+            {
+                <div class="ed-no-alerts">
+                    <i class="fa-regular fa-circle-check"
+                       aria-hidden="true"></i>
+                    <span>
+                        No items require your attention.
+                    </span>
+                </div>
+            }
+            else
+            {
+                <div class="ed-attention-grid">
+                    @{
+                        var alertIndex = 0;
+                    }
+                    @foreach (var a in d.Alerts)
+                    {
+                        var delay = Math.Min(alertIndex, 5) * 50;
+                        <a href="@a.Link"
+                           class="ed-attention-item
+                            @AlertClass(a.Level)
+                            animate-up
+                            hover-card
+                            hover-arrow
+                            hover-press"
+                           style="animation-delay: @(delay)ms;">
+                            <div class="ed-attention-top">
+                                <div class="ed-attention-icon">
+                                    <i class="fa-solid @AlertIcon(a.Level)"
+                                       aria-hidden="true"></i>
+                                </div>
+                                <i class="fa-solid fa-chevron-right
+                                ed-attention-arrow
+                                motion-arrow"
+                                   aria-hidden="true"></i>
+                            </div>
+                            <div class="ed-attention-count">
+                                @a.Count.ToString("N0")
+                            </div>
+                            <div class="ed-attention-title">
+                                @a.Title
+                            </div>
+                            <div class="ed-attention-detail">
+                                @a.Detail
+                            </div>
+                        </a>
+                        alertIndex++;
                     }
                 </div>
             }
         </div>
     </section>
-    <section class="ux-card">
-        <div class="card-header"><h2 class="card-title">Assets by Category</h2></div><div class="card-body">
-        @if (d.ByCategory.Count == 0)
-        {
-            <p class="empty-inline">No categories available.</p>
-        }
-        else
-        {
-
-            <div class="metric-bars">@foreach (var s in d.ByCategory) {
-                <div class="metric-row"><div class="metric-info"><span class="metric-label">@s.Label</span><span class="metric-count-group"><span class="metric-count">@s.Count.ToString("N0")</span><span class="metric-pct">(@(categoryTotal > 0 ? Math.Round(s.Count * 100.0 / categoryTotal) : 0)%)</span></span></div><div class="progress-track"><div class="progress-fill fill-violet" style="width:@(s.Count * 100.0 / maxCategory)%"></div></div></div>
-            }
+    <!-- ==========================================
+         RECENT ASSET MOVEMENTS
+    =========================================== -->
+    <section class="card ed-card ed-movement-card
+        animate-up delay-4">
+        <div class="ed-card-header">
+            <div>
+                <h2 class="ed-card-title">
+                    Recent Asset Movements
+                </h2>
+                <p class="ed-card-subtitle">
+                    Latest asset movement requests
+                </p>
+            </div>
+            <a asp-page="/AssetMovements/Index"
+               class="ed-view-link hover-arrow">
+                View all
+                <i class="fa-solid fa-arrow-right motion-arrow"
+                   aria-hidden="true"></i>
+            </a>
         </div>
-    }
-</div>
-</section>
-<section class="ux-card">
-    <div class="card-header"><h2 class="card-title">Top Departments</h2></div><div class="card-body">
-    @if (d.ByDepartment.Count == 0)
-    {
-        <p class="empty-inline">No department data yet.</p>
-    }
-    else
-    {
-
-        <div class="metric-bars">@foreach (var s in d.ByDepartment) {
-            <div class="metric-row"><div class="metric-info"><span class="metric-label">@s.Label</span><span class="metric-count-group"><span class="metric-count">@s.Count.ToString("N0")</span><span class="metric-pct">(@(departmentTotal > 0 ? Math.Round(s.Count * 100.0 / departmentTotal) : 0)%)</span></span></div><div class="progress-track"><div class="progress-fill fill-emerald" style="width:@(s.Count * 100.0 / maxDepartment)%"></div></div></div>
-        }
+        <div class="table-responsive ed-table-scroll">
+            <table class="table align-middle mb-0
+                ed-table hover-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Asset</th>
+                        <th scope="col">Movement Type</th>
+                        <th scope="col">From</th>
+                        <th scope="col">To</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Requested</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (d.RecentMovements.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="6">
+                                <div class="ed-empty">
+                                    <i class="fa-solid fa-right-left"
+                                       aria-hidden="true"></i>
+                                    <span>
+                                        No recent asset movements.
+                                    </span>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    @foreach (var m in d.RecentMovements)
+                    {
+                        <tr>
+                            <td>
+                                <div class="ed-asset-name"
+                                     title="@m.AssetName">
+                                    @m.AssetName
+                                </div>
+                                <div class="ed-asset-number"
+                                     title="@m.AssetNumber">
+                                    @m.AssetNumber
+                                </div>
+                            </td>
+                            <td>
+                                <span class="ed-cell-text"
+                                      title="@m.MovementType">
+                                    @m.MovementType
+                                </span>
+                            </td>
+                            <td>
+                                <span class="ed-cell-text"
+                                      title="@m.From">
+                                    @m.From
+                                </span>
+                            </td>
+                            <td>
+                                <span class="ed-cell-text"
+                                      title="@m.To">
+                                    @m.To
+                                </span>
+                            </td>
+                            <td>
+                                <span class="ed-status-chip
+                                    @StatusClass(m.Status)">
+                                    @m.Status
+                                </span>
+                            </td>
+                            <td class="text-nowrap">
+                                @(m.RequestDate?.ToString("dd MMM yyyy") ?? "—")
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="ed-table-footer">
+            <span>
+                @d.RecentMovements.Count recent movements
+            </span>
+        </div>
+    </section>
+    <!-- ==========================================
+         FINANCIAL NOTE
+    =========================================== -->
+    <div class="ed-note animate-fade">
+        <i class="fa-solid fa-circle-info"
+           aria-hidden="true"></i>
+        <span>
+            Depreciation figures cover assets still in service.
+        </span>
     </div>
-}
 </div>
-</section>
-</aside>
-</div>
-</div>
-<script>
-    (() => {
-        const rows = Array.from(document.querySelectorAll('#movementsTableBody tr[data-movement-status]'));
-        const emptyRow = document.getElementById('movementsEmptyRow');
-        const buttons = document.querySelectorAll('[data-movement-filter]');
-        function filter(status) {
-            let visible = 0;
-            rows.forEach(row => {
-                const match = status === 'all' || row.dataset.movementStatus?.trim().toLowerCase() === status;
-                row.hidden = !match;
-                if (match) visible++;
-            });
-            emptyRow.hidden = visible > 0;
-            buttons.forEach(button => {
-                const active = button.dataset.movementFilter === status;
-                button.classList.toggle('active', active);
-                button.setAttribute('aria-pressed', String(active));
-            });
-        }
-        buttons.forEach(button => button.addEventListener('click', () => filter(button.dataset.movementFilter)));
-        filter('all');
-    })();
-</script>

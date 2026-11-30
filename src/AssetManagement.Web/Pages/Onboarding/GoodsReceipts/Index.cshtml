@@ -1,68 +1,512 @@
 @page
 @model AssetManagement.Web.Pages.Onboarding.GoodsReceipts.IndexModel
 @using AssetManagement.Web.Models
+
 @{
     Layout = "Shared/_Layout";
+
     ViewData["Title"] = "Goods Receipts";
     ViewData["Tab"] = "grn";
-    var heading = new HeadingModel { Title = "Goods Receipts", Subtitle = "Record goods received against approved purchase orders, then tag them as assets." };
-    if (Model.UserPermAccess.Contains("GRN_CREATE"))
-        heading.Actions.Add(new HeadingAction("Receive Goods", "/Onboarding/PurchaseOrders/Index"));
+
+    var canCreate = Model.UserPermAccess.Contains("GRN_CREATE");
 }
 
-<partial name="_Heading" model="heading" />
-<partial name="_Tabs" />
-<partial name="_Messages" />
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/motion.css"
+          asp-append-version="true" />
 
-<div class="table-card">
-    <div class="table-toolbar">
+    <link rel="stylesheet"
+          href="~/css/onboarding/goods-receipts.css"
+          asp-append-version="true" />
+}
+
+<div class="grn-page">
+
+    <!-- Page Header -->
+    <header class="d-flex flex-wrap
+        align-items-center
+        justify-content-between
+        gap-3 mb-3 animate-fade">
+
         <div>
-            <p class="table-toolbar-title">Goods Receipts</p>
-            <p class="table-toolbar-sub">@Model.TotalItems receipts</p>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb small mb-2">
+
+                    <li class="breadcrumb-item">
+                        Onboarding
+                    </li>
+
+                    <li class="breadcrumb-item active"
+                        aria-current="page">
+                        Goods Receipts
+                    </li>
+
+                </ol>
+            </nav>
+
+            <h1 class="grn-page-title mb-1">
+                Goods Receipts
+            </h1>
+
+            <p class="text-secondary small mb-0">
+                Record goods received against approved
+                purchase orders, then tag them as assets.
+            </p>
         </div>
-        <div class="table-toolbar-controls">
-            <form method="get" style="display:flex; align-items:center; gap:8px;">
-                <div class="toolbar-search">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                    <input type="text" name="searchTerm" value="@Model.SearchTerm" placeholder="GRN or PO number…" style="width:190px;" />
+
+        @if (canCreate)
+        {
+            <a asp-page="/Onboarding/PurchaseOrders/Index"
+               class="btn btn-primary btn-vibrant
+                d-inline-flex align-items-center
+                gap-2 hover-button hover-press">
+
+                <svg width="16" height="16"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2"
+                     stroke-linecap="round"
+                     aria-hidden="true">
+
+                    <path d="M12 5v14M5 12h14" />
+
+                </svg>
+
+                Receive Goods
+
+            </a>
+        }
+
+    </header>
+
+    <!-- Navigation Tabs -->
+    <div class="mb-3 animate-fade">
+        <partial name="_Tabs" />
+    </div>
+
+    <!-- System Messages -->
+    <partial name="_Messages" />
+
+    <!-- Goods Receipts Card -->
+    <section class="card grn-card animate-up">
+
+        <!-- Table Toolbar -->
+        <div class="card-header bg-white
+            d-flex flex-wrap
+            justify-content-between
+            align-items-center
+            gap-3 p-3">
+
+            <!-- Table Heading -->
+            <div class="grn-toolbar-heading">
+
+                <div class="d-flex align-items-center gap-2 mb-1">
+
+                    <h2 class="grn-card-title mb-0">
+                        Goods Receipts
+                    </h2>
+
+                    <span class="badge rounded-pill grn-count">
+                        @Model.TotalItems.ToString("N0")
+                    </span>
+
                 </div>
+
+                <p class="small text-secondary mb-0">
+                    Manage received goods and asset tagging.
+                </p>
+
+            </div>
+
+            <!-- Search Form -->
+            <form method="get"
+                  class="d-flex flex-wrap
+                align-items-center gap-2 grn-search-form">
+
+                <input type="hidden"
+                       name="pageNumber"
+                       value="1" />
+
+                <input type="hidden"
+                       name="pageSize"
+                       value="@Model.PageSize" />
+
+                <!-- Search Input -->
+                <div class="input-group grn-search-group">
+
+                    <span class="input-group-text bg-white">
+
+                        <svg width="15" height="15"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2"
+                             stroke-linecap="round"
+                             aria-hidden="true">
+
+                            <circle cx="11" cy="11" r="8" />
+
+                            <path d="m21 21-4.35-4.35" />
+
+                        </svg>
+
+                    </span>
+
+                    <input type="search"
+                           name="searchTerm"
+                           class="form-control"
+                           value="@Model.SearchTerm"
+                           placeholder="GRN or PO number..."
+                           aria-label="Search goods receipts" />
+
+                </div>
+
+                <!-- Search Button -->
+                <button type="submit"
+                        class="btn btn-primary
+                    hover-button hover-press">
+
+                    Search
+
+                </button>
+
+                <!-- Clear Search -->
                 @if (!string.IsNullOrEmpty(Model.SearchTerm))
                 {
-                    <a asp-page="Index" class="toolbar-btn" style="color:#DC2626; border-color:#FCA5A5;">Clear</a>
+                    <a asp-page="Index"
+                       asp-route-pageSize="@Model.PageSize"
+                       class="btn btn-outline-secondary
+                        d-inline-flex
+                        align-items-center gap-2">
+
+                        <svg width="13" height="13"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2"
+                             stroke-linecap="round"
+                             aria-hidden="true">
+
+                            <path d="m18 6-12 12M6 6l12 12" />
+
+                        </svg>
+
+                        Clear
+
+                    </a>
                 }
+
             </form>
+
         </div>
-    </div>
 
-    <div style="overflow-x:auto;">
-        <table class="modern-table">
-            <thead>
-                <tr>
-                    <th>GRN Number</th><th>PO Number</th><th>Received</th><th>By</th>
-                    <th class="text-right">Units</th><th class="text-right">Tagged</th><th class="text-right">Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                @if (Model.Receipts.Count == 0)
-                {
-                    <tr><td colspan="7"><div class="empty-state"><p>No goods receipts found.</p></div></td></tr>
-                }
-                @foreach (var grn in Model.Receipts)
-                {
+        <!-- Goods Receipts Table -->
+        <div class="grn-table-wrapper">
+
+            <table class="table table-hover
+                align-middle mb-0 grn-table">
+
+                <thead class="table-light">
+
                     <tr>
-                        <td><span class="cell-mono">@grn.GrnNumber</span></td>
-                        <td><a asp-page="/Onboarding/PurchaseOrders/Details" asp-route-id="@grn.PurchaseOrderId" class="cell-mono">@grn.PoNumber</a></td>
-                        <td>@grn.ReceivedDate.ToString("dd MMM yyyy")</td>
-                        <td>@grn.ReceivedBy</td>
-                        <td class="text-right">@grn.Lines.Sum(l => l.QuantityReceived)</td>
-                        <td class="text-right">@grn.Lines.Sum(l => l.TaggedQuantity)</td>
-                        <td class="text-right"><a asp-page="Details" asp-route-id="@grn.Id" class="toolbar-btn">Details</a></td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
+                        <th scope="col">GRN Number</th>
 
-    <partial name="_Pager" model="@((Model.PageNumber, Model.TotalPages, Model.TotalItems, "goods receipts",
-        (Func<int, string>)(p => Url.Page("Index", new { pageNumber = p, pageSize = Model.PageSize, searchTerm = Model.SearchTerm })!)))" />
+                        <th scope="col">PO Number</th>
+
+                        <th scope="col">Received</th>
+
+                        <th scope="col">Received By</th>
+
+                        <th scope="col" class="text-center">
+                            Units
+                        </th>
+
+                        <th scope="col">Tagged</th>
+
+                        <th scope="col" class="text-end">
+                            Actions
+                        </th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @if (Model.Receipts.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="7">
+
+                                <div class="text-center py-5">
+
+                                    <div class="grn-empty-icon
+                                        d-inline-flex
+                                        align-items-center
+                                        justify-content-center
+                                        rounded-3 mb-3">
+
+                                        <svg width="26" height="26"
+                                             viewBox="0 0 24 24"
+                                             fill="none"
+                                             stroke="currentColor"
+                                             stroke-width="1.6"
+                                             stroke-linecap="round"
+                                             stroke-linejoin="round"
+                                             aria-hidden="true">
+
+                                            <path d="M21 8v13H3V8
+                                            M1 3h22v5H1z
+                                            M10 12h4" />
+
+                                        </svg>
+
+                                    </div>
+
+                                    <h6 class="fw-semibold mb-2">
+                                        No goods receipts found
+                                    </h6>
+
+                                    <p class="text-secondary small mb-0">
+                                        No records matched your current search.
+                                    </p>
+
+                                </div>
+
+                            </td>
+                        </tr>
+                    }
+
+                    @foreach (var grn in Model.Receipts)
+                    {
+                        var totalUnits = grn.Lines.Sum(
+                            l => l.QuantityReceived);
+
+                        var taggedUnits = grn.Lines.Sum(
+                            l => l.TaggedQuantity);
+
+                        var taggedPercent = totalUnits > 0
+                            ? Math.Clamp(
+                                (int)Math.Round(
+                                    (decimal)taggedUnits / totalUnits * 100),
+                                0,
+                                100)
+                            : 0;
+
+                        var isCompleted = totalUnits > 0
+                            && taggedUnits >= totalUnits;
+
+                        var progressClass = isCompleted
+                            ? "grn-progress-complete"
+                            : "grn-progress-active";
+
+                        <tr>
+
+                            <!-- GRN Number -->
+                            <td data-label="GRN Number">
+
+                                <span class="grn-number
+                                    font-monospace rounded-2"
+                                      title="@grn.GrnNumber">
+
+                                    @grn.GrnNumber
+
+                                </span>
+
+                            </td>
+
+                            <!-- PO Number -->
+                            <td data-label="PO Number">
+
+                                <a asp-page="/Onboarding/PurchaseOrders/Details"
+                                   asp-route-id="@grn.PurchaseOrderId"
+                                   class="grn-po-link
+                                    d-inline-flex
+                                    align-items-center gap-1"
+                                   title="@grn.PoNumber">
+
+                                    <span class="text-truncate">
+                                        @grn.PoNumber
+                                    </span>
+
+                                    <svg width="12" height="12"
+                                         viewBox="0 0 24 24"
+                                         fill="none"
+                                         stroke="currentColor"
+                                         stroke-width="2"
+                                         stroke-linecap="round"
+                                         stroke-linejoin="round"
+                                         aria-hidden="true">
+
+                                        <path d="M7 17 17 7
+                                        M7 7h10v10" />
+
+                                    </svg>
+
+                                </a>
+
+                            </td>
+
+                            <!-- Received Date -->
+                            <td data-label="Received">
+
+                                <span class="grn-date">
+
+                                    @grn.ReceivedDate.ToString("dd MMM yyyy")
+
+                                </span>
+
+                            </td>
+
+                            <!-- Received By -->
+                            <td data-label="Received By">
+
+                                <span class="grn-user
+                                    d-block text-truncate"
+                                      title="@grn.ReceivedBy">
+
+                                    @grn.ReceivedBy
+
+                                </span>
+
+                            </td>
+
+                            <!-- Total Units -->
+                            <td data-label="Units"
+                                class="text-center">
+
+                                <span class="badge
+                                    grn-unit-count rounded-2">
+
+                                    @totalUnits
+
+                                </span>
+
+                            </td>
+
+                            <!-- Tagged Progress -->
+                            <td data-label="Tagged">
+
+                                <div class="grn-tagging">
+
+                                    <div class="d-flex
+                                        align-items-center
+                                        justify-content-between
+                                        gap-2 mb-2">
+
+                                        <span class="grn-tagged-value
+                                            @(isCompleted ? "grn-text-success" : "")">
+
+                                            @taggedUnits
+                                            <span class="text-secondary">/</span>
+                                            @totalUnits
+
+                                        </span>
+
+                                        <span class="grn-percent">
+
+                                            @taggedPercent%
+
+                                        </span>
+
+                                    </div>
+
+                                    <div class="progress grn-progress"
+                                         role="progressbar"
+                                         aria-label="Asset tagging progress"
+                                         aria-valuenow="@taggedPercent"
+                                         aria-valuemin="0"
+                                         aria-valuemax="100">
+
+                                        <div class="progress-bar @progressClass"
+                                             style="width: @(taggedPercent)%">
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+                            <!-- Actions -->
+                            <td data-label="Actions"
+                                class="text-end">
+
+                                <a asp-page="Details"
+                                   asp-route-id="@grn.Id"
+                                   class="btn btn-sm
+                                    grn-details-btn
+                                    d-inline-flex
+                                    align-items-center
+                                    justify-content-center
+                                    gap-2 hover-press">
+
+                                    <svg width="15" height="15"
+                                         viewBox="0 0 24 24"
+                                         fill="none"
+                                         stroke="currentColor"
+                                         stroke-width="1.8"
+                                         stroke-linecap="round"
+                                         stroke-linejoin="round"
+                                         aria-hidden="true">
+
+                                        <path d="M2 12s4-7 10-7
+                                        10 7 10 7
+                                        -4 7-10 7
+                                        -10-7-10-7Z" />
+
+                                        <circle cx="12" cy="12" r="3" />
+
+                                    </svg>
+
+                                    <span>Details</span>
+
+                                    <svg width="11" height="11"
+                                         viewBox="0 0 24 24"
+                                         fill="none"
+                                         stroke="currentColor"
+                                         stroke-width="2"
+                                         stroke-linecap="round"
+                                         stroke-linejoin="round"
+                                         class="grn-action-arrow"
+                                         aria-hidden="true">
+
+                                        <path d="m9 18 6-6-6-6" />
+
+                                    </svg>
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- Pagination -->
+        <div class="card-footer bg-white p-0">
+
+            <partial name="_Pager"
+                     model="@((Model.PageNumber,
+                               Model.TotalPages,
+                               Model.TotalItems,
+                               "goods receipts",
+                               (Func<int, string>)(p =>
+                                   Url.Page("Index", new
+                                   {
+                                       pageNumber = p,
+                                       pageSize = Model.PageSize,
+                                       searchTerm = Model.SearchTerm
+                                   })!)))" />
+
+        </div>
+
+    </section>
+
 </div>

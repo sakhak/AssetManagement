@@ -1,0 +1,583 @@
+﻿/* ==================================================
+   DEPRECIATION PROFILES
+   Bootstrap 5.3 + LOLC Enterprise Design
+================================================== */
+
+.dp-page {
+    --dp-primary: #0b5ed7;
+    --dp-primary-hover: #0a4da3;
+    --dp-border: #e2e8f0;
+    --dp-heading: #0f172a;
+    --dp-text: #334155;
+    --dp-muted: #64748b;
+    --dp-radius: 12px;
+    --dp-transition: .2s ease;
+    width: 100%;
+    min-width: 0;
+    font-family: "Inter", system-ui, sans-serif;
+    font-size: 14px;
+    color: var(--dp-text);
+}
+
+
+    /* ==================================================
+   PAGE HEADER
+================================================== */
+
+    .dp-page .dp-page-title {
+        font-size: 26px;
+        font-weight: 700;
+        line-height: 1.3;
+        letter-spacing: -.6px;
+        color: var(--dp-heading);
+    }
+
+    .dp-page .breadcrumb {
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: .6px;
+    }
+
+    .dp-page .breadcrumb-item {
+        color: #94A3B8;
+    }
+
+        .dp-page .breadcrumb-item.active {
+            color: #2563EB;
+            font-weight: 600;
+        }
+
+
+    /* ==================================================
+   BOOTSTRAP BUTTONS
+================================================== */
+
+    .dp-page .btn {
+        min-height: 38px;
+        padding: 8px 14px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 500;
+        white-space: nowrap;
+        transition: background-color var(--dp-transition), border-color var(--dp-transition), color var(--dp-transition), box-shadow var(--dp-transition), transform var(--dp-transition);
+    }
+
+    .dp-page .btn-primary {
+        --bs-btn-bg: var(--dp-primary);
+        --bs-btn-border-color: var(--dp-primary);
+        --bs-btn-hover-bg: var(--dp-primary-hover);
+        --bs-btn-hover-border-color: var(--dp-primary-hover);
+        --bs-btn-active-bg: var(--dp-primary-hover);
+        --bs-btn-active-border-color: var(--dp-primary-hover);
+    }
+
+        .dp-page .btn-primary:hover {
+            box-shadow: 0 3px 8px rgba(11, 94, 215, .15);
+        }
+
+    .dp-page .btn:active {
+        transform: scale(.98);
+    }
+
+
+    /* ==================================================
+   TABLE CARD
+================================================== */
+
+    .dp-page .dp-card {
+        width: 100%;
+        min-width: 0;
+        max-width: none;
+        background-color: #fff;
+        border: 1px solid var(--dp-border);
+        border-radius: var(--dp-radius);
+        overflow: visible;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, .035);
+    }
+
+        .dp-page .dp-card > .card-header {
+            border-bottom: 1px solid var(--dp-border);
+            border-radius: 12px 12px 0 0;
+        }
+
+        .dp-page .dp-card > .card-footer {
+            border-top: 1px solid var(--dp-border);
+            border-radius: 0 0 12px 12px;
+        }
+
+    .dp-page .dp-card-title {
+        font-size: 17px;
+        font-weight: 650;
+        line-height: 1.4;
+        letter-spacing: -.3px;
+        color: var(--dp-heading);
+    }
+
+    .dp-page .dp-count {
+        padding: 5px 9px;
+        background-color: #eff6ff;
+        color: var(--dp-primary);
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+
+    /* ==================================================
+   DEFAULT DEPRECIATION RULE
+================================================== */
+
+    .dp-page .dp-rule {
+        background-color: #f8fafc;
+        border: 1px solid #e2e8f0;
+        color: #64748b;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+        .dp-page .dp-rule svg {
+            flex-shrink: 0;
+            color: #64748b;
+        }
+
+        .dp-page .dp-rule strong {
+            color: #334155;
+            font-weight: 600;
+        }
+
+
+    /* ==================================================
+   TABLE - NO INTERNAL SCROLL
+================================================== */
+
+    .dp-page .dp-table-wrapper {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        height: auto;
+        max-height: none;
+        overflow: visible;
+    }
+
+    .dp-page .dp-table {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        table-layout: fixed;
+        margin-bottom: 0;
+        font-size: 13px;
+        --bs-table-color: #334155;
+        --bs-table-hover-bg: #f8faff;
+        --bs-table-hover-color: #334155;
+        --bs-table-border-color: #edf1f5;
+    }
+
+
+        /* Table Header */
+
+        .dp-page .dp-table thead th {
+            padding: 14px 12px;
+            background-color: #f5f7fa;
+            border-bottom: 1px solid var(--dp-border);
+            color: #475569;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .3px;
+            vertical-align: middle;
+            white-space: normal;
+        }
+
+
+        /* Table Body */
+
+        .dp-page .dp-table tbody td {
+            height: 64px;
+            padding: 13px 12px;
+            color: var(--dp-text);
+            border-bottom: 1px solid #edf1f5;
+            vertical-align: middle;
+            overflow-wrap: anywhere;
+            transition: background-color var(--dp-transition), box-shadow var(--dp-transition);
+        }
+
+        .dp-page .dp-table tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+
+        /* ==================================================
+   COLUMN WIDTHS
+================================================== */
+
+        .dp-page .dp-table th:nth-child(1) {
+            width: 13%;
+        }
+
+        .dp-page .dp-table th:nth-child(2) {
+            width: 23%;
+        }
+
+        .dp-page .dp-table th:nth-child(3) {
+            width: 18%;
+        }
+
+        .dp-page .dp-table th:nth-child(4) {
+            width: 16%;
+        }
+
+        .dp-page .dp-table th:nth-child(5) {
+            width: 9%;
+        }
+
+        .dp-page .dp-table th:nth-child(6) {
+            width: 12%;
+        }
+
+        .dp-page .dp-table th:nth-child(7) {
+            width: 9%;
+        }
+
+
+    /* ==================================================
+   PROFILE CODE
+================================================== */
+
+    .dp-page .dp-code {
+        display: inline-block;
+        max-width: 100%;
+        padding: 5px 8px;
+        background-color: #f1f5f9;
+        border: 1px solid #e2e8f0;
+        color: #334155;
+        font-size: 12px;
+        font-weight: 500;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        vertical-align: middle;
+    }
+
+
+    /* ==================================================
+   PROFILE NAME AND METHOD
+================================================== */
+
+    .dp-page .dp-name {
+        max-width: 100%;
+        color: var(--dp-heading);
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .dp-page .dp-method {
+        color: #475569;
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+
+    /* ==================================================
+   USEFUL LIFE
+================================================== */
+
+    .dp-page .dp-life {
+        line-height: 1.6;
+    }
+
+    .dp-page .dp-life-value {
+        color: var(--dp-heading);
+        font-size: 13px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .dp-page .dp-life-years {
+        display: block;
+        color: var(--dp-muted);
+        font-size: 11px;
+        font-weight: 400;
+        font-variant-numeric: tabular-nums;
+    }
+
+
+    /* ==================================================
+   SALVAGE PERCENTAGE
+================================================== */
+
+    .dp-page .dp-salvage {
+        color: var(--dp-heading);
+        font-size: 13px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+    }
+
+
+    /* ==================================================
+   STATUS BADGES
+   Scoped colors to prevent global CSS conflicts
+================================================== */
+
+    .dp-page .dp-table .dp-status {
+        display: inline-flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 6px;
+        width: fit-content;
+        max-width: 100%;
+        padding: 6px 10px;
+        border: 0;
+        border-radius: 50rem;
+        font-size: 11.5px;
+        font-weight: 500;
+        line-height: 1.5;
+        white-space: normal;
+        text-align: left;
+        vertical-align: middle;
+        transition: background-color var(--dp-transition), color var(--dp-transition);
+    }
+
+    .dp-page .dp-status-dot {
+        display: inline-block;
+        width: 6px;
+        height: 6px;
+        min-width: 6px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        background-color: currentColor;
+    }
+
+    .dp-page .dp-status-text {
+        min-width: 0;
+        overflow-wrap: normal;
+        word-break: normal;
+    }
+
+
+    /* Active */
+
+    .dp-page .dp-table .dp-status.dp-status-active {
+        background-color: #e8faf1;
+        color: #047857;
+    }
+
+
+    /* Inactive */
+
+    .dp-page .dp-table .dp-status.dp-status-inactive {
+        background-color: #f1f5f9;
+        color: #64748b;
+    }
+
+
+    /* Draft */
+
+    .dp-page .dp-table .dp-status.dp-status-draft {
+        background-color: #fef8e7;
+        color: #92400e;
+    }
+
+
+    /* Default */
+
+    .dp-page .dp-table .dp-status.dp-status-default {
+        background-color: #f1f5f9;
+        color: #475569;
+    }
+
+
+    /* ==================================================
+   SMOOTH EDIT BUTTON
+================================================== */
+
+    .dp-page .dp-edit-btn {
+        min-height: 34px;
+        max-width: 100%;
+        padding: 6px 10px;
+        background-color: #fff;
+        border: 1px solid #dce4ee;
+        border-radius: 7px;
+        color: #475569;
+        font-size: 12px;
+        font-weight: 500;
+        white-space: nowrap;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
+        transition: background-color var(--dp-transition), border-color var(--dp-transition), color var(--dp-transition), box-shadow var(--dp-transition), transform var(--dp-transition);
+    }
+
+        .dp-page .dp-edit-btn svg {
+            flex-shrink: 0;
+            transition: color var(--dp-transition), transform var(--dp-transition);
+        }
+
+        .dp-page .dp-edit-btn:hover {
+            background-color: #eff6ff;
+            border-color: #bfdbfe;
+            color: var(--dp-primary);
+            box-shadow: 0 2px 6px rgba(11, 94, 215, .08);
+        }
+
+            .dp-page .dp-edit-btn:hover svg {
+                transform: translate(1px, -1px);
+            }
+
+        .dp-page .dp-edit-btn:active {
+            transform: scale(.97);
+        }
+
+        .dp-page .dp-edit-btn:focus-visible {
+            outline: 2px solid var(--dp-primary);
+            outline-offset: 2px;
+        }
+
+
+    /* ==================================================
+   EMPTY STATE
+================================================== */
+
+    .dp-page .dp-empty-icon {
+        width: 56px;
+        height: 56px;
+        background-color: #eff6ff;
+        color: var(--dp-primary);
+    }
+
+
+/* ==================================================
+   RESPONSIVE - LAPTOP
+================================================== */
+
+@media (max-width: 1399.98px) {
+
+    .dp-page .dp-table thead th,
+    .dp-page .dp-table tbody td {
+        padding-left: 8px;
+        padding-right: 8px;
+    }
+
+    .dp-page .dp-edit-btn {
+        padding: 6px 8px;
+        gap: 5px !important;
+    }
+
+    .dp-page .dp-table .dp-status {
+        padding: 6px 8px;
+        font-size: 11px;
+    }
+}
+
+
+/* ==================================================
+   RESPONSIVE - TABLET
+================================================== */
+
+@media (max-width: 1199.98px) {
+
+    .dp-page .dp-table thead th {
+        font-size: 10px;
+    }
+
+    .dp-page .dp-table tbody td {
+        font-size: 12px;
+    }
+
+    .dp-page .dp-edit-btn svg {
+        display: none;
+    }
+
+    .dp-page .dp-life-value {
+        font-size: 12px;
+    }
+}
+
+
+/* ==================================================
+   RESPONSIVE - MOBILE
+   Stacked rows without horizontal scrolling
+================================================== */
+
+@media (max-width: 767.98px) {
+
+    .dp-page .dp-page-title {
+        font-size: 23px;
+    }
+
+    .dp-page .dp-table,
+    .dp-page .dp-table tbody,
+    .dp-page .dp-table tr {
+        display: block;
+        width: 100%;
+    }
+
+        .dp-page .dp-table thead {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+        }
+
+        .dp-page .dp-table tbody tr {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--dp-border);
+        }
+
+            .dp-page .dp-table tbody tr:last-child {
+                border-bottom: 0;
+            }
+
+        .dp-page .dp-table tbody td[data-label] {
+            display: grid;
+            grid-template-columns: 100px minmax(0, 1fr);
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            height: auto;
+            padding: 8px 0;
+            border: 0;
+            text-align: left !important;
+        }
+
+            .dp-page .dp-table tbody td[data-label]::before {
+                content: attr(data-label);
+                color: var(--dp-muted);
+                font-size: 12px;
+                font-weight: 500;
+            }
+
+        .dp-page .dp-table tbody td[colspan] {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+    .dp-page .dp-code,
+    .dp-page .dp-status,
+    .dp-page .dp-edit-btn {
+        justify-self: start;
+    }
+
+        .dp-page .dp-edit-btn svg {
+            display: inline-block;
+        }
+}
+
+
+/* ==================================================
+   ACCESSIBILITY - REDUCED MOTION
+================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .dp-page *,
+    .dp-page *::before,
+    .dp-page *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .dp-page .btn:active,
+    .dp-page .dp-edit-btn:hover svg {
+        transform: none;
+    }
+}

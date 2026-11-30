@@ -1,0 +1,125 @@
+﻿/* Shared motion utilities — usable on any Razor Page. */
+@keyframes ams-fade {
+    from {
+        opacity: 0
+    }
+
+    to {
+        opacity: 1
+    }
+}
+
+@keyframes ams-up {
+    from {
+        opacity: 0;
+        transform: translateY(7px)
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0)
+    }
+}
+
+@keyframes ams-scale {
+    from {
+        opacity: 0;
+        transform: scale(.96)
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1)
+    }
+}
+
+@keyframes ams-bar {
+    from {
+        transform: scaleY(0)
+    }
+
+    to {
+        transform: scaleY(1)
+    }
+}
+
+.animate-fade {
+    animation: ams-fade .3s ease both
+}
+
+.animate-up {
+    animation: ams-up .38s cubic-bezier(.2,.65,.3,1) both
+}
+
+.animate-scale {
+    animation: ams-scale .4s ease both
+}
+
+.animate-bar-y {
+    animation: ams-bar .55s cubic-bezier(.2,.65,.3,1) both;
+    transform-origin: bottom
+}
+
+.delay-1 {
+    animation-delay: 45ms
+}
+
+.delay-2 {
+    animation-delay: 90ms
+}
+
+.delay-3 {
+    animation-delay: 135ms
+}
+
+.delay-4 {
+    animation-delay: 180ms
+}
+
+.hover-card, .hover-border, .hover-button, .hover-press {
+    transition: background-color .2s,border-color .2s,box-shadow .2s,transform .2s
+}
+
+.motion-arrow {
+    transition: transform .2s ease
+}
+
+@media(hover:hover) {
+    .hover-card:hover {
+        box-shadow: 0 4px 12px #0f172a0d
+    }
+
+    .hover-arrow:hover .motion-arrow {
+        transform: translateX(3px)
+    }
+
+    .hover-button:hover {
+        box-shadow: 0 2px 6px #0f172a12
+    }
+
+    .hover-border:hover {
+        border-color: #bfdbfe
+    }
+
+    .hover-table tbody tr:hover {
+        background: #f8fafc
+    }
+}
+
+.hover-press:active {
+    transform: scale(.99)
+}
+
+@media(prefers-reduced-motion:reduce) {
+    .animate-fade, .animate-up, .animate-scale, .animate-bar-y {
+        animation: none !important
+    }
+
+    .hover-card, .hover-border, .hover-button, .hover-press, .motion-arrow, .enterprise-dashboard * {
+        transition: none !important
+    }
+
+        .hover-press:active, .hover-arrow:hover .motion-arrow {
+            transform: none
+        }
+}

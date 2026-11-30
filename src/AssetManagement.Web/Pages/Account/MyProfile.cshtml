@@ -1,93 +1,276 @@
 ﻿@page
 @using System.Security.Claims
 @model AssetManagement.Web.Pages.Account.MyProfile
+
 @{
     Layout = "Shared/_Layout";
+    ViewData["Title"] = "My Profile";
+
     string profileImageUrl = Url.Content("~/lib/assets/img/user.jpg");
-    var role = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.Role)?.Value;
-    var proxyRole = User.Claims.FirstOrDefault(c => c.Type == "Proxy")?.Value;
+
+    var role = User.Claims
+        .FirstOrDefault(x => x.Type == ClaimTypes.Role)?.Value;
+
+    var proxyRole = User.Claims
+        .FirstOrDefault(c => c.Type == "Proxy")?.Value;
+
+    var user = Model.UserInfo;
 }
 
-<div class="custom-page-wrapper m-5">
-    <div class="content container-fluid">
+<!-- Page Header -->
+<div class="mb-4">
 
-        <!-- Page Header -->
-        <div class="page-header">
-            <div class="row">
-                <div class="col-sm-12">
-                    <h3 class="page-title">Profile</h3>
-                    <ul class="breadcrumb">
-                        <li class="breadcrumb-item"><a href="/">Dashboard</a></li>
-                        <li class="breadcrumb-item active">Profile</li>
-                    </ul>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb small mb-2">
+
+            <li class="breadcrumb-item">
+                <a href="/"
+                   class="text-decoration-none text-secondary">
+                    Dashboard
+                </a>
+            </li>
+
+            <li class="breadcrumb-item active"
+                aria-current="page">
+                Profile
+            </li>
+
+        </ol>
+    </nav>
+
+    <h3 class="fw-semibold text-dark mb-1">
+        My Profile
+    </h3>
+
+    <p class="small text-secondary mb-0">
+        View your personal and employment information.
+    </p>
+
+</div>
+
+<!-- Profile Card -->
+<div class="card border rounded-3 mb-0">
+
+    <div class="card-body p-3 p-lg-4">
+
+        <div class="row g-4">
+
+            <!-- Profile Summary -->
+            <div class="col-12 col-lg-4">
+
+                <div class="text-center py-3">
+
+                    <!-- Profile Image -->
+                    <img src="@profileImageUrl"
+                         alt="Profile picture"
+                         width="88"
+                         height="88"
+                         class="rounded-circle
+                    object-fit-cover
+                    border mb-3" />
+
+                    <!-- Employee Name -->
+                    <h5 class="fw-semibold text-dark mb-1">
+                        @($"{user?.LastName} {user?.FirstName}")
+                    </h5>
+
+                    <!-- Khmer Name -->
+                    <p class="text-secondary mb-1">
+                        @user?.KhmerName
+                    </p>
+
+                    <!-- Position -->
+                    <p class="small text-secondary mb-3">
+                        @user?.PostTitle
+                    </p>
+
+                    <!-- Role -->
+                    <span class="badge bg-primary-subtle
+                        text-primary rounded-2
+                        fw-medium px-3 py-2">
+
+                        Role: @(proxyRole ?? role ?? "—")
+
+                    </span>
+
                 </div>
-            </div>
-        </div>
-        <!-- /Page Header -->
 
-        <div class="card mb-0">
-            <div class="card-body p-5">
-                <div class="row">
-                    <div class="col-md-12">
-                        <div class="profile-view">
-                            <div class="profile-img-wrap">
-                                <div class="profile-img">
-                                    <a href="#"><img alt="" src="@profileImageUrl"></a>
-                                </div>
+                <hr class="border-secondary-subtle my-3" />
+
+                <!-- Employee ID -->
+                <div class="d-flex align-items-center
+                    justify-content-between
+                    gap-3 mb-3">
+
+                    <span class="small text-secondary">
+                        Employee ID
+                    </span>
+
+                    <span class="small fw-medium text-dark">
+                        @user?.StaffId
+                    </span>
+
+                </div>
+
+                <!-- Date of Join -->
+                <div class="d-flex align-items-center
+                    justify-content-between gap-3">
+
+                    <span class="small text-secondary">
+                        Date of Join
+                    </span>
+
+                    <span class="small fw-medium text-dark">
+                        @user?.DateJoin
+                    </span>
+
+                </div>
+
+            </div>
+
+            <!-- Profile Information -->
+            <div class="col-12 col-lg-8">
+
+                <div class="vr d-none"></div>
+
+                <!-- Personal Information -->
+                <div class="border rounded-3 p-3 p-lg-4 mb-3">
+
+                    <h6 class="fw-semibold text-dark mb-4">
+                        Personal Information
+                    </h6>
+
+                    <div class="row g-4">
+
+                        <!-- Phone -->
+                        <div class="col-12 col-sm-6">
+
+                            <div class="small text-secondary mb-1">
+                                Phone
                             </div>
-                            <div class="profile-basic">
-                                <div class="row">
-                                    <div class="col-md-5">
-                                        <div class="profile-info-left">
-                                            <h3 class="user-name m-t-0 mb-0">@(Model.UserInfo?.LastName + ' ' + Model.UserInfo?.FirstName)</h3>
-                                            <h6 class="text-muted">@Model.UserInfo?.KhmerName</h6>
-                                            <small class="text-muted">@Model.UserInfo?.PostTitle</small>
-                                            <div class="staff-id">Employee ID : @Model.UserInfo?.StaffId</div>
-                                            <div class="small doj text-muted">Date of Join : @Model.UserInfo?.DateJoin</div>
-                                            <div class="staff-msg ">
-                                                <div class="btn lolc-bg">
-                                                    Role:
-                                                    @proxyRole
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-7">
-                                        <ul class="personal-info">
-                                            <li>
-                                                <div class="title">Phone:</div>
-                                                <div class="text"><a href="">@Model.UserInfo?.Mobile</a></div>
-                                            </li>
-                                            <li>
-                                                <div class="title">Email:</div>
-                                                <div class="text"><a href="">@Model.UserInfo?.Mail</a></div>
-                                            </li>
-                                            <li>
-                                                <div class="title">Material Status:</div>
-                                                <div class="text">@Model.UserInfo?.MaterialStatus</div>
-                                            </li>
-                                            <li>
-                                                <div class="title">Department:</div>
-                                                <div class="text">@Model.UserInfo?.Department</div>
-                                            </li>
-                                            <li>
-                                                <div class="title">Gender:</div>
-                                                <div class="text">@Model.UserInfo?.Gender</div>
-                                            </li>
-                                            <li>
-                                                <div class="title">Branch:</div>
-                                                <div class="text">
-                                                    @Model.UserInfo?.BranchName
-                                                </div>
-                                            </li>
-                                        </ul>
-                                    </div>
-                                </div>
+
+                            <div class="small fw-medium text-dark">
+                                @user?.Mobile
                             </div>
+
                         </div>
+
+                        <!-- Email -->
+                        <div class="col-12 col-sm-6">
+
+                            <div class="small text-secondary mb-1">
+                                Email
+                            </div>
+
+                            <div class="small fw-medium
+                                text-dark text-break">
+                                @user?.Mail
+                            </div>
+
+                        </div>
+
+                        <!-- Gender -->
+                        <div class="col-12 col-sm-6">
+
+                            <div class="small text-secondary mb-1">
+                                Gender
+                            </div>
+
+                            <div class="small fw-medium text-dark">
+                                @user?.Gender
+                            </div>
+
+                        </div>
+
+                        <!-- Marital Status -->
+                        <div class="col-12 col-sm-6">
+
+                            <div class="small text-secondary mb-1">
+                                Marital Status
+                            </div>
+
+                            <div class="small fw-medium text-dark">
+                                @user?.MaterialStatus
+                            </div>
+
+                        </div>
+
                     </div>
+
                 </div>
+
+                <!-- Employment Information -->
+                <div class="border rounded-3 p-3 p-lg-4">
+
+                    <h6 class="fw-semibold text-dark mb-4">
+                        Employment Information
+                    </h6>
+
+                    <div class="row g-4">
+
+                        <!-- Department -->
+                        <div class="col-12 col-sm-6">
+
+                            <div class="small text-secondary mb-1">
+                                Department
+                            </div>
+
+                            <div class="small fw-medium
+                                text-dark text-break">
+                                @user?.Department
+                            </div>
+
+                        </div>
+
+                        <!-- Branch -->
+                        <div class="col-12 col-sm-6">
+
+                            <div class="small text-secondary mb-1">
+                                Branch
+                            </div>
+
+                            <div class="small fw-medium
+                                text-dark text-break">
+                                @user?.BranchName
+                            </div>
+
+                        </div>
+
+                        <!-- Position -->
+                        <div class="col-12 col-sm-6">
+
+                            <div class="small text-secondary mb-1">
+                                Position
+                            </div>
+
+                            <div class="small fw-medium
+                                text-dark text-break">
+                                @user?.PostTitle
+                            </div>
+
+                        </div>
+
+                        <!-- Employee ID -->
+                        <div class="col-12 col-sm-6">
+
+                            <div class="small text-secondary mb-1">
+                                Employee ID
+                            </div>
+
+                            <div class="small fw-medium text-dark">
+                                @user?.StaffId
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
             </div>
+
         </div>
+
     </div>
+
 </div>

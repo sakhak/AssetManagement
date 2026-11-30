@@ -11,12 +11,13 @@ using Microsoft.Identity.Web;
 
 namespace AssetManagement.Web.Pages;
 
-[AuthorizeForScopes(Scopes = ["User.Read"])]
+// [AuthorizeForScopes(Scopes = ["User.Read"])]
 public class IndexModel(
     ISender sender,
     IConfiguration configuration,
     IWebHostEnvironment environment,
-    ITokenAcquisition tokenAcquisition,
+    IServiceProvider services,
+    // ITokenAcquisition tokenAcquisition,
     IAzureEmployeeService azureEmployeeService,
     IHrisEmployeeService hrisEmployeeService,
     ILogger<IndexModel> logger) : PageModel
@@ -33,6 +34,7 @@ public class IndexModel(
 
         if (_apiScope != null)
         {
+            var tokenAcquisition = services.GetRequiredService<ITokenAcquisition>();
             var accessToken = await tokenAcquisition.GetAccessTokenForUserAsync([_apiScope]);
 
             var email = User.Identity?.Name;

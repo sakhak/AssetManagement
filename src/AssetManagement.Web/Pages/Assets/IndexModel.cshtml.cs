@@ -7,6 +7,7 @@ using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using System.Text;
 
 namespace AssetManagement.Web.Pages.Assets;
 
@@ -63,5 +64,42 @@ public class IndexModel(ISender sender) : PageModel
 
         HttpContext.Items[ApplicationConstants.LogKey.Description] = paged.Message;
         return Page();
+    }
+
+    public async Task<IActionResult> OnGetExportAsync()
+    {
+        var result = await sender.Send(new GetAssetsPagedQuery(SearchBy, SearchTerm, 1, int.MaxValue));
+
+        if (!result.Succeeded)
+            return BadRequest(result.Message);
+
+        var categories = (await sender.Send(
+            new AssetManagement.Application.Features.Categories.GetAssetCategoriesQuery(ActiveOnly: false))).Data ?? [];
+        var categoryNames = categories.ToDictionary(c => c.Id, c => c.Name);
+
+        static string EscapeCsv(string? value)
+        {
+            var text = value ?? string.Empty;
+            return $"\"{text.Replace("\"", "\"\"")}\"";
+        }
+
+        var csv = new StringBuilder();
+        csv.AppendLine("Asset Number,Asset Name,Department,Category,Status,Location,Purchase Date,Purchase Cost,Currency");
+
+        foreach (var asset in result.Data)
+        {
+            csv.AppendLine(string.Join(",",
+                EscapeCsv(asset.AssetNumber),
+                EscapeCsv(asset.AssetName),
+                EscapeCsv(asset.Department),
+                EscapeCsv(asset.CategoryId is { } categoryId ? categoryNames.GetValueOrDefault(categoryId) : null),
+                EscapeCsv(asset.Status),
+                EscapeCsv(asset.Location),
+                EscapeCsv(asset.PurchaseDate.ToString("yyyy-MM-dd")),
+                EscapeCsv(asset.PurchaseCost.ToString("0.##")),
+                EscapeCsv(asset.Currency)));
+        }
+
+        return File(Encoding.UTF8.GetBytes(csv.ToString()), "text/csv", $"assets-{DateTime.Now:yyyyMMdd-HHmm}.csv");
     }
 }
